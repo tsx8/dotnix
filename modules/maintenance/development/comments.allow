@@ -24,7 +24,7 @@ packages/mcp-deepseek-search/server.py	213511da84249dd8
 packages/obelisk/package.nix	2bfef561ede31d6e
 packages/piliplus/package.nix	30af79415e173150	6faf1197a0c106bb	f187a626f6470f70
 packages/simple-live-app/package.nix	e177c88da6895a8c
-packages/update.list	1d2bddb6d3069fa2
+packages/update.list	1d2bddb6d3069fa2	ce8fda468ef23a40
 scripts/just/repo.just	f1434e4a54dd36b1
 scripts/sh/disk.sh	b4053f694478cbca
 scripts/sh/overlay-advisory.sh	30af5dea6fb3b78f

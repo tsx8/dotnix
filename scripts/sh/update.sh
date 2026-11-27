@@ -157,10 +157,6 @@ render_status() {
 pkg_update() {
   local name=$1
   shift
-  if [[ $name == t3code-nightly ]]; then
-    scripts/sh/update-t3code-nightly.sh "$@"
-    return
-  fi
   nix-update "$name" --flake --format "$@"
 }
 

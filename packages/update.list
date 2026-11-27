@@ -1,4 +1,5 @@
 # Obelisk's npm latest can point to a release candidate.
-t3code-nightly
+# Arguments are split on whitespace and keep their quotes, so regexes go unquoted.
+t3code-nightly --use-github-releases --github-releases-limit 100 --version=unstable --version-regex ^v([0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+)$ --override-filename packages/t3code-nightly/release.nix --subpackage resourceMonitor --subpackage hyprlandSnapShot --subpackage kdeSnapShot
 obelisk --version=unstable
 piliplus
