@@ -140,6 +140,7 @@
     {
       # Use the GPT context window, not the smaller pricing tier.
       home.file.".pi/agent/models.json".source = ./models.json;
+      home.file.".pi/agent/APPEND_SYSTEM.md".source = ./APPEND_SYSTEM.md;
 
       home.activation.piSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
         ''
