@@ -1,7 +1,7 @@
 {
   lib,
   stdenv,
-  flutter,
+  flutter347,
   fetchFromGitHub,
   autoPatchelfHook,
   makeWrapper,
@@ -62,7 +62,7 @@ let
     "text_field.patch"
   ];
 in
-flutter.buildFlutterApplication {
+flutter347.buildFlutterApplication {
   pname = "piliplus";
   inherit version src;
 
@@ -74,7 +74,7 @@ flutter.buildFlutterApplication {
       { src, ... }:
       stdenv.mkDerivation {
         pname = "flutter-framework-piliplus";
-        inherit (flutter) version;
+        inherit (flutter347) version;
         passthru.packageRoot = ".";
 
         buildCommand = ''
