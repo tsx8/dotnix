@@ -49,8 +49,6 @@ assert lib.assertMsg (
           source = config.lib.file.mkOutOfStoreSymlink path;
         })
         {
-          Pictures = "/data/Pictures";
-          Videos = "/data/Videos";
           "Documents/backups" = "/data/backups";
         }
     );
