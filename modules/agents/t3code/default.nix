@@ -77,6 +77,11 @@ in
       };
 
       systemd.user.services.t3code.Service.Environment = [
+        # With linger the unit starts at boot, before any login session: the
+        # PAM/session environment (DIRENV_CONFIG included) is only imported
+        # into the user manager at desktop login, and direnv never falls back
+        # to /etc/direnv on its own.
+        "DIRENV_CONFIG=/etc/direnv"
         "PATH=${
           lib.concatStringsSep ":" [
             "${config.home.homeDirectory}/.nix-profile/bin"
