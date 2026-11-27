@@ -1,7 +1,9 @@
+{ inputs, ... }:
 {
   perSystem =
     { pkgs, config, ... }:
     let
+      nixUpdate = inputs.nix-update.packages.${pkgs.system}.nix-update;
       lintPython = pkgs.python3.withPackages (ps: [
         ps.pygments
         ps.unidiff
@@ -35,7 +37,7 @@
           (pkgs.writeShellScriptBin "check-comments" ''
             exec ${lintPython.interpreter} -I ${./comment-check.py} "$@"
           '')
-          pkgs.nix-update
+          nixUpdate
 
           mcpDotnixCli
           mcpNixosCli

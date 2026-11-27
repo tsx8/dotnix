@@ -161,7 +161,6 @@ pkg_update() {
     scripts/sh/update-t3code-nightly.sh "$@"
     return
   fi
-  nix flake prefetch --no-write-lock-file
   nix-update "$name" --flake --format "$@"
 }
 

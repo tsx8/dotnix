@@ -404,7 +404,8 @@
         "obelisk-skill": "obelisk-skill",
         "rime-frost": "rime-frost",
         "simple-live-app": "simple-live-app",
-        "sops-nix": "sops-nix"
+        "sops-nix": "sops-nix",
+        "nix-update": "nix-update"
       }
     },
     "rust-overlay": {
@@ -497,6 +498,26 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "nix-update": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "owner": "Mic92",
+        "repo": "nix-update",
+        "rev": "cfd5a600f21407748daa7b38cd5e370d868ce10e",
+        "type": "github",
+        "lastModified": 1795354221,
+        "narHash": "sha256-TCOhUWb53V3nrJRD3JuADly1U9fNi0Z79QMcjhbefHg="
+      },
+      "original": {
+        "owner": "Mic92",
+        "repo": "nix-update",
         "type": "github"
       }
     }
