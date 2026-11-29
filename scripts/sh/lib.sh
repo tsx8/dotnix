@@ -8,7 +8,9 @@ repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 export repo_root
 
 nix_readonly() {
-  nix --no-update-lock-file --no-write-lock-file "$@"
+  local command=$1
+  shift
+  nix "$command" --no-update-lock-file --no-write-lock-file "$@"
 }
 
 build_tool() {
