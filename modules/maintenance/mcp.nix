@@ -11,6 +11,10 @@
           python3Packages = upstream.pythonPackages;
         };
 
+        mcp-deepseek-search = pkgs.callPackage ../../packages/mcp-deepseek-search/package.nix {
+          python3Packages = upstream.pythonPackages;
+        };
+
         mcp-nixos = upstream.overrideAttrs (old: {
           postPatch = (old.postPatch or "") + ''
             substituteInPlace mcp_nixos/sources/flake_inputs.py \

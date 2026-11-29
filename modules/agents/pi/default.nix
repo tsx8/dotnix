@@ -25,8 +25,6 @@ in
           export BASH_ENV=/etc/direnv/bash-env
           exec ${pi}/bin/pi "$@"
         '')
-        flake.packages.${system}.mcp-dotnix
-        flake.packages.${system}.mcp-nixos
       ];
     };
 
@@ -41,14 +39,17 @@ in
     let
       mcpPackages = flake.packages.${pkgs.stdenv.hostPlatform.system};
 
+      pythonServer = package: {
+        command = "${pkgs.coreutils}/bin/env";
+        args = [
+          "-u"
+          "PYTHONPATH"
+          (lib.getExe package)
+        ];
+      };
+
       mcpServers = {
-        mcp-deepseek-search = {
-          command = "${pkgs.coreutils}/bin/env";
-          args = [
-            "-u"
-            "PYTHONPATH"
-            (lib.getExe mcpPackages.mcp-deepseek-search)
-          ];
+        mcp-deepseek-search = pythonServer mcpPackages.mcp-deepseek-search // {
           description = "Web search and webpage fetching through the DeepSeek Search & Fetch APIs.";
           # Resolve at MCP startup so plaintext stays out of the store and mcp.json.
           env.DEEPSEEK_SEARCH_API_KEY = "!${pkgs.coreutils}/bin/cat ${lib.escapeShellArg osConfig.sops.secrets.deepseek-search.path}";
@@ -58,13 +59,7 @@ in
             fetch = "deferred";
           };
         };
-        mcp-dotnix = {
-          command = "${pkgs.coreutils}/bin/env";
-          args = [
-            "-u"
-            "PYTHONPATH"
-            (lib.getExe mcpPackages.mcp-dotnix)
-          ];
+        mcp-dotnix = pythonServer mcpPackages.mcp-dotnix // {
           description = "Read-only local NixOS diagnostics.";
           exposure = "hidden";
           timeout = 120;
@@ -79,13 +74,7 @@ in
             nixos_generations = "deferred";
           };
         };
-        mcp-nixos = {
-          command = "${pkgs.coreutils}/bin/env";
-          args = [
-            "-u"
-            "PYTHONPATH"
-            (lib.getExe mcpPackages.mcp-nixos)
-          ];
+        mcp-nixos = pythonServer mcpPackages.mcp-nixos // {
           # The FastMCP banner checks PyPI during startup.
           env.FASTMCP_SHOW_SERVER_BANNER = "false";
           description = "Query Nix packages, options, documentation, and flake inputs.";

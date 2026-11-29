@@ -1,19 +1,9 @@
 { config, ... }:
 {
-  perSystem = { config, pkgs, ... }: {
-    packages.mcp-deepseek-search = pkgs.callPackage ../../../packages/mcp-deepseek-search/package.nix {
-      python3Packages = config.packages.mcp-nixos.pythonPackages;
-    };
-  };
-
-  dotnix.modules.nixos = { pkgs, ... }: {
+  dotnix.modules.nixos = {
     sops.secrets.deepseek-search = {
       owner = config.dotnix.host.userName;
       mode = "0400";
     };
-
-    environment.systemPackages = [
-      config.flake.packages.${pkgs.stdenv.hostPlatform.system}.mcp-deepseek-search
-    ];
   };
 }

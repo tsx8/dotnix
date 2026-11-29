@@ -11,6 +11,7 @@ modules/machine/network/default.nix	7d8815a63a2e33a2	2f42ae405d4f2e2c
 modules/machine/network/uplink.nix	d28bb94e54214fef
 modules/machine/storage/backup.py	15e8b2bb0d1426b7	4102c95e3289642f	e9492e68e1551f39
 modules/machine/storage/default.nix	8bf23aaac927be32
+modules/maintenance/development/default.nix	49f134b9fea7f6ff
 modules/personal/applications/kitty.nix	be766ee3a6be5bc9
 modules/personal/desktop/input-method/default.custom.yaml	bfa4c647551c1729
 modules/personal/desktop/input-method/default.nix	1ab8e4784d16f9c2	38aadb4178ec5ef7	511c8dbef33d16f9	79308d706362e015	95f556f5d458edf1	bd401a0206bf725f	d713615a7e9bb299
