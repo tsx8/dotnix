@@ -377,19 +377,21 @@
         "type": "github"
       }
     },
-    "obelisk-skill": {
-      "flake": false,
+    "obelisk": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
       "locked": {
-        "lastModified": 1795026795,
-        "narHash": "sha256-VjfMJ5IeNyRl5hXgZrPt1tZidDP6NI9Vr/PQE4gthpw=",
+        "lastModified": 1795880302,
+        "narHash": "sha256-atLboSqcZc/trHk1rCAfBXOhNZbtkphd0dotcjemVz4=",
         "owner": "tommy0103",
-        "repo": "obelisk-skill",
-        "rev": "8ec3db185d5707aa7ff0130726f2b88d79abd010",
+        "repo": "obelisk",
+        "rev": "ae94d182a3811a4f6a1d5128fc666a96e5bee113",
         "type": "github"
       },
       "original": {
         "owner": "tommy0103",
-        "repo": "obelisk-skill",
+        "repo": "obelisk",
         "type": "github"
       }
     },
@@ -438,7 +440,7 @@
         "mcp-nixos": "mcp-nixos",
         "nix-update": "nix-update",
         "nixpkgs": "nixpkgs",
-        "obelisk-skill": "obelisk-skill",
+        "obelisk": "obelisk",
         "rea-prompts": "rea-prompts",
         "rime-frost": "rime-frost",
         "simple-live-app": "simple-live-app",

@@ -61,9 +61,9 @@
       flake = false;
     };
 
-    obelisk-skill = {
-      url = "github:tommy0103/obelisk-skill";
-      flake = false;
+    obelisk = {
+      url = "github:tommy0103/obelisk";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     rea-prompts = {

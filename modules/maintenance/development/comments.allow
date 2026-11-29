@@ -22,11 +22,10 @@ modules/personal/games/zerotier/default.nix	2836421489956cb1	de593d122f0401a7
 modules/personal/terminal/default.nix	14a7f593c23c65e0	6fc9d4aaf63e63f6	91e8ca9689a2edf9	9769c87035afb900	c8deb19dd36d11a4	dce63e0fcbed1f25
 modules/personal/terminal/tmux-auto.sh	1feb73f275f1db3e	8e64016c306dd1cd	f1f08851789535ef
 packages/mcp-deepseek-search/server.py	213511da84249dd8
-packages/obelisk/package.nix	2bfef561ede31d6e
 packages/piliplus/package.nix	30af79415e173150	6faf1197a0c106bb	f187a626f6470f70
 packages/rea/package.nix	e9d607f8199da84d	7d5bb74d9765671b
 packages/simple-live-app/package.nix	e177c88da6895a8c
-packages/update.list	1d2bddb6d3069fa2	ce8fda468ef23a40
+packages/update.list	ce8fda468ef23a40
 scripts/just/repo.just	f1434e4a54dd36b1
 scripts/sh/disk.sh	b4053f694478cbca
 scripts/sh/sync-piliplus-locks.sh	8bfbfab3f4a68d37
