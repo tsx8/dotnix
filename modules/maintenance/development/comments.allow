@@ -29,6 +29,5 @@ packages/simple-live-app/package.nix	e177c88da6895a8c
 packages/update.list	1d2bddb6d3069fa2	ce8fda468ef23a40
 scripts/just/repo.just	f1434e4a54dd36b1
 scripts/sh/disk.sh	b4053f694478cbca
-scripts/sh/overlay-advisory.sh	30af5dea6fb3b78f
 scripts/sh/sync-piliplus-locks.sh	8bfbfab3f4a68d37
 scripts/sh/update.sh	6b2a8b4f6baed7c2

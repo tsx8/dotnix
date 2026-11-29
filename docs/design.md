@@ -28,7 +28,7 @@ NixOS 提供跨项目的应用、Nix 和 direnv。Home Manager 只管理用户�
 
 整机是部署单位，不是每个改动的测试环境。包能否构建、生成配置是否正确、服务在真实会话中是否可用，需要不同证据。按[验证分层](development.md#验证分层)就近取证，剩余问题确实依赖宿主时才考虑激活。本仓库用本地检查和一次性验证，不引入 CI、常驻验证服务或固定的配置行为测试套件。
 
-全局 overlay 可能影响远多于一个包。日常 lint 只提示哪些来源模块改动过，不把使用 overlay 判为错误。[比较构建配方](development.md#overlay-impact)留给需要判断影响范围时执行，避免每次 lint 都求值两套系统。
+全局 overlay 可能影响远多于一个包。日常 lint 只对改动的 Nix 文件做文本判断并提醒，不求值，也不把使用 overlay 判为错误。[比较构建配方](development.md#overlay-impact)留给需要判断影响范围时执行。
 
 ## 项目 MCP
 

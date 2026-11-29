@@ -66,7 +66,7 @@ nix develop --no-update-lock-file --no-write-lock-file --command just repo lint
 
 ## Overlay 影响检查
 
-lint 提醒的是相对 HEAD 改动过、且当前仍提供非空全局 overlay 的模块。它不比较依赖图，不触发 IFD 构建。输入单独更新、导入文件单独变更或已删除的 overlay 都可能不在提示中。查询失败或超时只报检查不可用，不阻断其他检查。
+lint 只做文本判断，不求值：相对 HEAD 改动过的 Nix 文件若提到 `nixpkgs.overlays`，或文件名带 `overlay`，就给出一条提醒。通过别的文件间接加入的 overlay 不一定被提示。
 
 要隔离一个 overlay 的影响，准备两个只差该 overlay 的工作树，使用相同的 `flake.lock`。不要把旧 HEAD 强配新 lock。在两侧仓库根目录分别运行：
 
