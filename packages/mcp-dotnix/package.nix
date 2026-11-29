@@ -1,8 +1,11 @@
-{ python3Packages }:
+{
+  lib,
+  python3Packages,
+}:
 
 python3Packages.buildPythonApplication {
   pname = "mcp-dotnix";
-  version = "0.3.0";
+  version = (lib.importTOML ./pyproject.toml).project.version;
   pyproject = true;
 
   src = ./.;

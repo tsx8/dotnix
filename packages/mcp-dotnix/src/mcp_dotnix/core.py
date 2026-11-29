@@ -261,6 +261,19 @@ def _run(command: list[str], timeout: float = 10.0) -> subprocess.CompletedProce
         raise RuntimeError(f"command failed: {Path(command[0]).name}") from error
 
 
+def _run_json(command: list[str], what: str, kind: type) -> object:
+    result = _run(command)
+    if result.returncode != 0:
+        raise RuntimeError(f"{what} failed")
+    try:
+        decoded = cast(object, json.loads(result.stdout))
+    except json.JSONDecodeError:
+        raise RuntimeError(f"{what} returned invalid JSON")
+    if not isinstance(decoded, kind):
+        raise RuntimeError(f"{what} returned unexpected structure")
+    return decoded
+
+
 def _realpath(path: str | Path) -> str | None:
     try:
         return os.path.realpath(path, strict=True)
@@ -340,24 +353,7 @@ def system_status() -> SystemStatus:
 
 def unit_status(unit: str) -> UnitStatus:
     unit = validate_unit(unit)
-    properties = [
-        "Id",
-        "Description",
-        "LoadState",
-        "ActiveState",
-        "SubState",
-        "UnitFileState",
-        "Result",
-        "ExecMainCode",
-        "ExecMainStatus",
-        "ExecMainPID",
-        "ExecMainStartTimestamp",
-        "ExecMainExitTimestamp",
-        "ActiveEnterTimestamp",
-        "InactiveEnterTimestamp",
-        "NRestarts",
-        "InvocationID",
-    ]
+    properties = list(PROPERTY_NAMES)
     result = _run(
         [SYSTEMCTL, "show", unit, "--no-pager", "--plain"]
         + [argument for property in properties for argument in ("--property", property)]
@@ -421,17 +417,7 @@ def _journal_entry(raw: str) -> JournalEntry | None:
         return None
     value = cast(JsonObject, decoded)
 
-    timestamp = None
-    microseconds = _optional_integer(value.get("__REALTIME_TIMESTAMP", ""))
-    if microseconds is not None:
-        try:
-            timestamp = (
-                dt.datetime.fromtimestamp(microseconds / 1_000_000, tz=dt.UTC)
-                .isoformat(timespec="milliseconds")
-                .replace("+00:00", "Z")
-            )
-        except (ValueError, OverflowError):
-            timestamp = None
+    timestamp = _micros_to_iso(value.get("__REALTIME_TIMESTAMP"))
 
     message = value.get("MESSAGE")
     if not isinstance(message, str):
@@ -555,15 +541,11 @@ def _journal_boot_arg(boot: str) -> list[str]:
 
 def boot_list(limit: int = 20) -> BootResult:
     limit = validate_limit(limit, BOOT_MAX_LIMIT, 20)
-    result = _run([JOURNALCTL, "--list-boots", "--output=json", "--no-pager"])
-    if result.returncode != 0:
-        raise RuntimeError("journalctl --list-boots failed")
-    try:
-        decoded = cast(object, json.loads(result.stdout))
-    except json.JSONDecodeError:
-        raise RuntimeError("journalctl --list-boots returned invalid JSON")
-    if not isinstance(decoded, list):
-        raise RuntimeError("journalctl --list-boots returned unexpected structure")
+    decoded = cast(
+        list[object],
+        _run_json([JOURNALCTL, "--list-boots", "--output=json", "--no-pager"],
+                  "journalctl --list-boots", list),
+    )
 
     boots: list[BootEntry] = []
     for item in decoded:
@@ -605,16 +587,10 @@ def _micros_to_iso(value: object) -> str | None:
 
 
 def disk_status() -> DiskStatusResult:
-    result = _run([LSBLK, "--json", "-o", ",".join(LSBLK_FIELDS)])
-    if result.returncode != 0:
-        raise RuntimeError("lsblk failed")
-    try:
-        decoded = cast(object, json.loads(result.stdout))
-    except json.JSONDecodeError:
-        raise RuntimeError("lsblk returned invalid JSON")
-    if not isinstance(decoded, dict):
-        raise RuntimeError("lsblk returned unexpected structure")
-    root = cast(JsonObject, decoded)
+    root = cast(
+        JsonObject,
+        _run_json([LSBLK, "--json", "-o", ",".join(LSBLK_FIELDS)], "lsblk", dict),
+    )
     raw_devices = root.get("blockdevices")
     devices: list[JsonObject] = []
     if isinstance(raw_devices, list):
@@ -648,68 +624,53 @@ def _flatten_lsblk(raw: list[object], output: list[JsonObject]) -> None:
         for field in LSBLK_FIELDS:
             if field in value:
                 entry[field] = value[field]
-        children = value.get("children")
-        if isinstance(children, list):
-            del value["children"]
         output.append(entry)
+        children = value.get("children")
         if isinstance(children, list):
             _flatten_lsblk(children, output)
 
 
 def network_status() -> NetworkStatusResult:
-    addr_result = _run([IP, "--json", "addr", "show"])
-    if addr_result.returncode != 0:
-        raise RuntimeError("ip addr failed")
-    try:
-        addr_decoded = cast(object, json.loads(addr_result.stdout))
-    except json.JSONDecodeError:
-        raise RuntimeError("ip addr returned invalid JSON")
-
     interfaces: list[JsonObject] = []
-    if isinstance(addr_decoded, list):
-        for item in addr_decoded:
-            if not isinstance(item, dict):
-                continue
-            value = cast(JsonObject, item)
-            addr_info = value.get("addr_info")
-            addresses: list[JsonObject] = []
-            if isinstance(addr_info, list):
-                for addr in addr_info:
-                    if not isinstance(addr, dict):
-                        continue
-                    a = cast(JsonObject, addr)
-                    entry_addr: JsonObject = {}
-                    for key in ("family", "local", "prefixlen", "scope", "dynamic"):
-                        if key in a:
-                            entry_addr[key] = a[key]
-                    addresses.append(entry_addr)
-            iface: JsonObject = {}
-            for key in ("ifindex", "ifname", "operstate", "flags", "mtu",
-                        "address", "master"):
-                if key in value:
-                    iface[key] = value[key]
-            iface["addresses"] = addresses
-            interfaces.append(iface)
-
-    route_result = _run([IP, "--json", "route", "show", "table", "main"])
-    if route_result.returncode != 0:
-        raise RuntimeError("ip route failed")
-    try:
-        route_decoded = cast(object, json.loads(route_result.stdout))
-    except json.JSONDecodeError:
-        raise RuntimeError("ip route returned invalid JSON")
+    for item in cast(
+        list[object], _run_json([IP, "--json", "addr", "show"], "ip addr", list)
+    ):
+        if not isinstance(item, dict):
+            continue
+        value = cast(JsonObject, item)
+        addr_info = value.get("addr_info")
+        addresses: list[JsonObject] = []
+        if isinstance(addr_info, list):
+            for addr in addr_info:
+                if not isinstance(addr, dict):
+                    continue
+                a = cast(JsonObject, addr)
+                entry_addr: JsonObject = {}
+                for key in ("family", "local", "prefixlen", "scope", "dynamic"):
+                    if key in a:
+                        entry_addr[key] = a[key]
+                addresses.append(entry_addr)
+        iface: JsonObject = {}
+        for key in ("ifindex", "ifname", "operstate", "flags", "mtu",
+                    "address", "master"):
+            if key in value:
+                iface[key] = value[key]
+        iface["addresses"] = addresses
+        interfaces.append(iface)
 
     routes: list[JsonObject] = []
-    if isinstance(route_decoded, list):
-        for item in route_decoded:
-            if not isinstance(item, dict):
-                continue
-            value = cast(JsonObject, item)
-            route: JsonObject = {}
-            for key in ("dst", "gateway", "dev", "protocol", "metric", "scope"):
-                if key in value:
-                    route[key] = value[key]
-            routes.append(route)
+    for item in cast(
+        list[object],
+        _run_json([IP, "--json", "route", "show", "table", "main"], "ip route", list),
+    ):
+        if not isinstance(item, dict):
+            continue
+        value = cast(JsonObject, item)
+        route: JsonObject = {}
+        for key in ("dst", "gateway", "dev", "protocol", "metric", "scope"):
+            if key in value:
+                route[key] = value[key]
+        routes.append(route)
 
     return {"interfaces": interfaces, "routes": routes}
 
