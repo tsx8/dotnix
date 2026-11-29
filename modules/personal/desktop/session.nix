@@ -24,16 +24,4 @@
       pulse.enable = true;
     };
   };
-
-  # Home Manager leaves omitted KConfig keys on disk; null restores Plasma's defaults.
-  dotnix.modules.home.qt.kde.settings.kdeglobals = {
-    General = {
-      font = null;
-      menuFont = null;
-      toolBarFont = null;
-      taskbarFont = null;
-      smallestReadableFont = null;
-    };
-    WM.activeFont = null;
-  };
 }
