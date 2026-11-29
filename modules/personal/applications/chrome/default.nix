@@ -5,7 +5,8 @@
       environment.systemPackages = [
         (pkgs.google-chrome.override {
           commandLineArgs = [
-            # T3 reads the cookie key from the Secret Service; left alone, Chrome on KDE keeps it behind the portal.
+            # libsecret, not the native kwallet backend: T3's import reads the key through the Secret
+            # Service as well, which KDE's ksecretd (unlocked at login by pam_kwallet) provides.
             "--password-store=gnome-libsecret"
             "--ozone-platform-hint=auto"
             "--enable-wayland-ime=true"
@@ -21,10 +22,6 @@
           "dhdgffkkebhmkfjojejmpbldmpobfkfo"
         ];
       };
-
-      # Chrome's cookie key lives in the login keyring; unlocking it at login keeps Chrome and T3 prompt-free.
-      services.gnome.gnome-keyring.enable = true;
-      security.pam.services.sddm.enableGnomeKeyring = true;
     };
 
   dotnix.modules.home = {
