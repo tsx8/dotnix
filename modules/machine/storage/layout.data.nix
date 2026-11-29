@@ -7,8 +7,15 @@ let
     "nofail"
     "x-systemd.device-timeout=10s"
   ];
+  btrfsPartition =
+    role:
+    builtins.head (
+      builtins.filter (part: part.type == "btrfs") (
+        map (name: role.content.partitions.${name}.content) (builtins.attrNames role.content.partitions)
+      )
+    );
 in
-{
+rec {
   disk = {
     system = {
       type = "disk";
@@ -87,4 +94,15 @@ in
         };
       };
   };
+
+  volumes = builtins.mapAttrs (
+    role: value:
+    let
+      btrfs = btrfsPartition value;
+    in
+    {
+      mount = btrfs.mountpoint;
+      subvolumes = builtins.mapAttrs (_: subvolume: subvolume.mountpoint) btrfs.subvolumes;
+    }
+  ) disk;
 }

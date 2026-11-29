@@ -7,9 +7,27 @@
       ...
     }:
     let
-      sourceMount = "/mnt/btrfs/firebat";
-      targetMount = "/mnt/btrfs/asgard";
-      targetDirectory = "${targetMount}/backups/${config.networking.hostName}";
+      layout = import ./layout.data.nix;
+      sourceVolume = layout.volumes.system;
+      targetVolume = layout.volumes.data;
+      subvolumeAt =
+        path:
+        lib.head (
+          lib.attrNames (lib.filterAttrs (_: mountpoint: mountpoint == path) sourceVolume.subvolumes)
+        );
+      backups =
+        map
+          (path: rec {
+            inherit path;
+            subvolume = subvolumeAt path;
+            name = lib.removePrefix "@" subvolume;
+          })
+          [
+            "/"
+            "/home"
+          ];
+      dataPath = lib.head (builtins.attrValues targetVolume.subvolumes);
+      targetDirectory = "${targetVolume.mount}/backups/${config.networking.hostName}";
       btrbkConfig = pkgs.writeText "btrbk-maco.conf" ''
         backend btrfs-progs
         timestamp_format long-iso
@@ -21,29 +39,34 @@
         target_preserve 7d
         incremental yes
 
-        volume ${sourceMount}
-          subvolume @root
-            snapshot_name root
-            target ${targetDirectory}
-          subvolume @home
-            snapshot_name home
-            target ${targetDirectory}
+        volume ${sourceVolume.mount}
+        ${lib.concatStringsSep "\n" (
+          map (
+            backup:
+            "  subvolume ${backup.subvolume}\n    snapshot_name ${backup.name}\n    target ${targetDirectory}"
+          ) backups
+        )}
       '';
       settings = pkgs.writeText "backup-disks.json" (
         builtins.toJSON {
           source = {
             disk = config.disko.devices.disk.system.device;
-            device = config.fileSystems.${sourceMount}.device;
-            mount = sourceMount;
+            device = config.fileSystems.${sourceVolume.mount}.device;
+            inherit (sourceVolume) mount;
           };
           target = {
             disk = config.disko.devices.disk.data.device;
-            device = config.fileSystems."/data".device;
-            mount = targetMount;
+            device = config.fileSystems.${dataPath}.device;
+            inherit (targetVolume) mount;
             directory = targetDirectory;
           };
           timezone = config.time.timeZone;
           btrbkConfig = toString btrbkConfig;
+          inherit backups;
+          data = {
+            path = dataPath;
+            subvolume = lib.head (lib.attrNames targetVolume.subvolumes);
+          };
         }
       );
       backupDisks = pkgs.writeShellApplication {
@@ -63,7 +86,5 @@
     in
     lib.mkIf (config.disko.devices.disk ? data) {
       environment.systemPackages = [ backupDisks ];
-      environment.etc."btrbk/maco.conf".source = btrbkConfig;
-      system.build.backupDisks = backupDisks;
     };
 }

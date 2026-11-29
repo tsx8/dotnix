@@ -113,9 +113,9 @@ def check_layout(settings):
     )
     check_mount(settings["source"]["mount"], source, "/")
     check_mount(settings["target"]["mount"], target, "/")
-    check_mount("/", source, "/@root")
-    check_mount("/home", source, "/@home")
-    check_mount("/data", target, "/@data")
+    for backup in settings["backups"]:
+        check_mount(backup["path"], source, "/" + backup["subvolume"])
+    check_mount(settings["data"]["path"], target, "/" + settings["data"]["subvolume"])
     for spec in (settings["source"], settings["target"]):
         output = capture("btrfs", "filesystem", "show", "--raw", spec["mount"])
         require(
@@ -204,8 +204,10 @@ def backup(settings, preserve, lock_descriptor):
     for directory in (snapshots, target.parent, target, target / "receipts"):
         private_directory(directory)
 
-    before = {name: inventory(snapshots, name) for name in ("root", "home")}
-    sources = {name: subvolume(source_mount / ("@" + name))["UUID"] for name in before}
+    before = {backup["name"]: inventory(snapshots, backup["name"]) for backup in settings["backups"]}
+    sources = {
+        backup["name"]: subvolume(source_mount / backup["subvolume"])["UUID"] for backup in settings["backups"]
+    }
     run_id = (
         datetime.datetime.now(datetime.UTC).strftime("%Y%m%dT%H%M%SZ")
         + "-"
@@ -292,7 +294,7 @@ def main():
     parser.add_argument(
         "--preserve",
         action="store_true",
-        help="Keep all existing snapshots and backups; use until migration acceptance.",
+        help="Keep all existing snapshots and backups instead of pruning expired ones.",
     )
     args = parser.parse_args(sys.argv[2:])
     require(

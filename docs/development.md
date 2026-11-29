@@ -26,6 +26,7 @@ nix develop --no-update-lock-file --no-write-lock-file --command just repo lint
 | `just os switch [label]` | 经授权和确认后激活并更改默认启动项。**不自动运行 lint 或 test**，切换前须有适用于当前内容的检查结果。 |
 | `just repo update [输入名…]` | 更新指定的 flake 输入，不指定则更新全部。两种情况都会继续检查所有登记包、同步 PiliPlus 依赖锁并运行 lint 和 test。 |
 | `just repo pkg-update` | 只走包更新和 PiliPlus 依赖锁同步，不运行 flake 输入更新或最后的 lint 和 test。 |
+| `sudo backup-disks [--preserve]` | 仅在声明了数据盘时提供。把系统盘的 `@root`、`@home` 备份到数据盘，核验回执后才清理过期快照；`--preserve` 保留全部历史。手工 `btrbk` 不经锁与回执，勿与它并发。 |
 
 三个 `os` 命令使用项目的 nh，目标为 `.#maco`，不更新或写入 lock。构建至少预留 10 分钟。未指定非空 label 时，`switch` 取工作树 Git tree hash 的前 12 位，包括未暂存的改动和未忽略的新文件。计算期间不要并行修改仓库。[操作边界](../AGENTS.md#操作边界)同样适用于临时激活。
 

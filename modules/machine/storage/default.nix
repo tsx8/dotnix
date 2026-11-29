@@ -24,7 +24,9 @@ assert lib.assertMsg (
 
   dotnix.modules.nixos = {
     imports = [ inputs.disko.nixosModules.disko ];
-    disko.devices = layout;
+    disko.devices = {
+      inherit (layout) disk;
+    };
 
     services.btrfs.autoScrub = {
       enable = true;
@@ -34,23 +36,10 @@ assert lib.assertMsg (
     # Unmounted placeholders must not accept user data meant for another filesystem.
     systemd.tmpfiles.rules = [
       "d /mnt/btrfs 0700 root root -"
-      "d /mnt/btrfs/firebat 0700 root root -"
     ]
-    ++ lib.optionals hasData [
-      "d /data 0755 root root -"
-      "d /mnt/btrfs/asgard 0700 root root -"
-    ];
-  };
-
-  dotnix.modules.home = { config, ... }: {
-    home.file = lib.optionalAttrs hasData (
-      builtins.mapAttrs
-        (_: path: {
-          source = config.lib.file.mkOutOfStoreSymlink path;
-        })
-        {
-          "Documents/backups" = "/data/backups";
-        }
+    ++ lib.mapAttrsToList (_: volume: "d ${volume.mount} 0700 root root -") layout.volumes
+    ++ lib.optionals hasData (
+      map (path: "d ${path} 0755 root root -") (builtins.attrValues layout.volumes.data.subvolumes)
     );
   };
 
