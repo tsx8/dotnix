@@ -44,7 +44,7 @@ in
           };
 
           networks.${topology.wifi} = {
-            ssid = "maco";
+            ssid = config.networking.hostName;
             authentication = {
               mode = "wpa3-sae";
               saePasswords = [
@@ -55,6 +55,5 @@ in
         };
       };
 
-      systemd.services.hostapd.after = [ "systemd-networkd.service" ];
     };
 }

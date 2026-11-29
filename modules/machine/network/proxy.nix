@@ -85,10 +85,5 @@ in
         openFirewall.enable = false;
       };
 
-      # OnSuccess would restart a manually stopped dae at every periodic login.
-      systemd.services.dae = {
-        wants = [ "buaa-login.service" ];
-        after = [ "buaa-login.service" ];
-      };
     };
 }
