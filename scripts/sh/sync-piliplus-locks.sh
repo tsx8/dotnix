@@ -18,24 +18,26 @@ if [[ -z "$version" ]]; then
 fi
 
 lock_tmp="$(mktemp)"
-hashes_tmp=""
-trap 'rm -f -- "$lock_tmp"; [[ -z "$hashes_tmp" ]] || rm -f -- "$hashes_tmp"' EXIT
+hashes_tmp="$(mktemp)"
+trap 'rm -f -- "$lock_tmp" "$hashes_tmp"' EXIT
 
 curl -fsSL --max-time 60 \
   "https://raw.githubusercontent.com/bggRGjQaUbCoE/PiliPlus/$version/pubspec.lock" \
   | yq eval --output-format=json --prettyPrint >"$lock_tmp"
 
-if cmp -s -- "$lock_tmp" "$pkg_dir/pubspec.lock.json"; then
-  exit 0
-fi
-
 nixpkgs_out="$(cd -- "$repo_root" && nix_readonly eval --impure --raw --expr '(builtins.getFlake (toString ./.)).inputs.nixpkgs.outPath')"
-hashes_tmp="$(mktemp)"
 # nix-prefetch-git resets HOME, where the inherited direnv hook looks for authorization.
 env -u BASH_ENV python3 "$nixpkgs_out/pkgs/development/compilers/dart/fetch-git-hashes.py" \
   --input "$lock_tmp" --output "$hashes_tmp"
 
+changed=()
+cmp -s -- "$lock_tmp" "$pkg_dir/pubspec.lock.json" || changed+=("pubspec.lock.json")
+cmp -s -- "$hashes_tmp" "$pkg_dir/git-hashes.json" || changed+=("git-hashes.json")
+if (( ${#changed[@]} == 0 )); then
+  exit 0
+fi
+
 mv -- "$lock_tmp" "$pkg_dir/pubspec.lock.json"
 mv -- "$hashes_tmp" "$pkg_dir/git-hashes.json"
 trap - EXIT
-echo "piliplus dependency locks changed for $version; review and rebuild."
+echo "piliplus dependency locks changed for $version (${changed[*]}); review and rebuild."
