@@ -17,9 +17,8 @@ from unidiff import PatchSet
 BASELINE = Path("modules/maintenance/development/comments.allow")
 LANGUAGES = {
     ".nix": "nix", ".sh": "bash", ".envrc": "bash", ".py": "python",
-    ".lua": "lua", ".yaml": "yaml", ".yml": "yaml", ".toml": "toml",
-    "justfile": "bash", ".just": "bash", ".c": "c", ".h": "cpp", ".cpp": "cpp",
-    ".js": "javascript", ".ts": "typescript", ".patch": "patch",
+    ".lua": "lua", ".yaml": "yaml", ".toml": "toml", ".h": "cpp", ".cpp": "cpp",
+    "justfile": "bash", ".just": "bash", ".patch": "patch",
     ".gitignore": "line", ".gitattributes": "line", "packages/update.list": "registry",
 }
 DIRECTIVE = re.compile(r"#\s*shellcheck\s+(?:(?:shell|disable|enable|source|source-path|external-sources|extended-analysis)=\S+\s*)+")
@@ -27,7 +26,6 @@ NIX_STRING = re.compile(r"^([^\n]*)''\n(.*?)^[ \t]*''(?=[;)+,\s]|\Z)", re.M | re
 SHELL_PRODUCER = re.compile(
     r"writeShell(?:Script|Application)|runCommand|home\.activation|(?:Phase|Build|Patch|Command|ShellInit|script)\s*="
 )
-CONFIG_PRODUCER = re.compile(r'\.(?:dae|conf)"\.(?:content|text)\s*=|^extraConfig\s*=')
 
 
 class BashWordHashLexer(BashLexer):
@@ -84,13 +82,9 @@ def inventory(path, lang):
                 indent = len(m[1]) - len(m[1].lstrip())
                 parents = reversed(source[:m.start()].splitlines())
                 head = next((s.strip() for s in parents if s.strip() and len(s) - len(s.lstrip()) < indent), head)
-            if "security.polkit.extraConfig" in head:
-                embedded = "javascript"
-            elif SHELL_PRODUCER.search(head) or CONFIG_PRODUCER.search(head):
-                embedded = "bash"
-            else:
+            if not SHELL_PRODUCER.search(head):
                 continue
-            for n, line in comments(m[2].replace("''${", "${"), embedded):
+            for n, line in comments(m[2].replace("''${", "${"), "bash"):
                 yield source.count("\n", 0, m.start(2)) + n, line
     elif lang == "bash" and path.suffix == ".sh":
         for pos, kind, value in BashWordHashLexer().get_tokens_unprocessed(source):

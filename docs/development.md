@@ -48,7 +48,7 @@ nix develop --no-update-lock-file --no-write-lock-file --command just repo lint
 
 同一内容、相同条件下的结果可以复用。构建成功不能证明运行正常。交接时区分仓库声明、已激活系统、启动系统和当前会话的观测，不凭 store 链接不同推断必须重启。清理临时目录、测试仓库和命令替身，不提交验证报告或固定行为测试套件。
 
-**注释检查。** lint 核对 Git 跟踪源码中的独占行、行尾和块注释，也检查补丁新增行及可识别的内嵌代码。Markdown、工具描述、shebang、ShellCheck 指令和密文不计入。新增或改写的注释报出路径和行号；删除时从 [comments.allow](../modules/maintenance/development/comments.allow) 移除报出的失效指纹。新文件没有额度。确须就地记录的理由逐条审阅，不整批刷新基线。
+**注释检查。** lint 核对 Git 跟踪源码中的独占行、行尾和块注释、补丁新增行，以及 Nix 里内嵌 shell 脚本（`writeShellScript`、`runCommand`、`script =` 等产出）中的注释。Nix 字符串中的其他配置文本、Markdown、工具描述、shebang、ShellCheck 指令和密文不计入。新增或改写的注释报出路径和行号；删除时从 [comments.allow](../modules/maintenance/development/comments.allow) 移除报出的失效指纹。新文件没有额度。确须就地记录的理由逐条审阅，不整批刷新基线。
 
 ## 验证分层
 
