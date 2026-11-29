@@ -13,9 +13,8 @@ modules/machine/storage/backup.py	15e8b2bb0d1426b7	4102c95e3289642f	e9492e68e155
 modules/machine/storage/default.nix	8bf23aaac927be32
 modules/personal/applications/kitty.nix	be766ee3a6be5bc9
 modules/personal/desktop/input-method/default.custom.yaml	bfa4c647551c1729
-modules/personal/desktop/input-method/default.nix	1ab8e4784d16f9c2	38aadb4178ec5ef7	511c8dbef33d16f9	79308d706362e015	9547ca5123e83dfa	95f556f5d458edf1	bd401a0206bf725f	d713615a7e9bb299
+modules/personal/desktop/input-method/default.nix	1ab8e4784d16f9c2	38aadb4178ec5ef7	511c8dbef33d16f9	79308d706362e015	95f556f5d458edf1	bd401a0206bf725f	d713615a7e9bb299
 modules/personal/desktop/input-method/lua/post_commit_reject.lua	2762a3bd6bdb74ea	3e830147a78b5b65	deb5a0930eeed5ce
-modules/personal/desktop/input-method/rime-editing-order.patch	0d373d5cf5b95105	5aef0e1bed2b85f9	e9ed6d11b98c0d12
 modules/personal/desktop/input-method/rime_frost.custom.yaml	40c9b122ed5018a6	85297c50b66da334
 modules/personal/desktop/keyboard.nix	17c88790be6e9256	a34d43cea6f568ff	e82f072c3bbb8bd7
 modules/personal/desktop/session.nix	2f1ca2e3787da3b7	3f367982b0fa3b50	8e88c93ac94982ae

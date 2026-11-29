@@ -3,9 +3,6 @@
     { config, pkgs, ... }:
     let
       fcitx5Rime = pkgs.fcitx5-rime.overrideAttrs (old: {
-        patches = (old.patches or [ ]) ++ [
-          ./rime-editing-order.patch
-        ];
         postPatch = (old.postPatch or "") + ''
           # Rime is deployed declaratively; hide the competing tray actions.
           sed -i \
@@ -18,10 +15,6 @@
 
           substituteInPlace src/rime.conf.in \
             --replace-fail 'Configurable=True' 'Configurable=False'
-
-          # The editing macro must also record the first-step state during raw ASCII input.
-          substituteInPlace src/rime-addon.conf.in.in \
-            --replace-fail 'OnDemand=True' 'OnDemand=False'
         '';
       });
     in
