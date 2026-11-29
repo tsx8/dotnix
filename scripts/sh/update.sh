@@ -155,7 +155,7 @@ render_status() {
 pkg_update() {
   local name=$1
   shift
-  nix-update "$name" --flake --format "$@"
+  nix-update "$name" --flake "$@"
 }
 
 run_node() {
@@ -253,6 +253,7 @@ while read -r name extra || [[ -n "${name:-}" ]]; do
 done < packages/update.list
 
 run_node plain "piliplus lock" 1 scripts/sh/sync-piliplus-locks.sh
+run_node plain "format" 0 just repo fmt
 
 if [[ $mode == "all" ]]; then
   run_node plain "lint" 0 just repo lint
