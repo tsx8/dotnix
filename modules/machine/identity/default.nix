@@ -16,7 +16,10 @@ in
       secrets.user-passwd-hash.neededForUsers = true;
     };
 
-    sops.secrets.gh-auth-token = { };
+    sops.secrets = {
+      gh-auth-token = { };
+      dae-node-ip = { };
+    };
     sops.templates."nix.conf" = {
       content = ''
         access-tokens = github.com=${config.sops.placeholder.gh-auth-token}

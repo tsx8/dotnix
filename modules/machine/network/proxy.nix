@@ -13,10 +13,7 @@ in
     {
       imports = [ inputs.daeuniverse.nixosModules.dae ];
 
-      sops.secrets = {
-        dae-nodes = { };
-        dae-node-ip = { };
-      };
+      sops.secrets.dae-nodes = { };
 
       sops.templates."dae.dae".content = ''
         global {
