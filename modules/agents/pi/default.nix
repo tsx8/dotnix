@@ -102,6 +102,53 @@
         };
       };
 
+      # Compact at about contextWindow/e used tokens; reserve the rest of the model window.
+      reserve = window: builtins.ceil (window * 0.63212055882855767);
+      # Use the GPT context window, not the smaller pricing tier.
+      models = [
+        {
+          id = "deepseek/deepseek-flash";
+          window = 1000000;
+        }
+        {
+          id = "google/gemini-4-hydrogen";
+          window = 1048576;
+        }
+        {
+          id = "google/gemini-4-neon";
+          window = 1048576;
+        }
+        {
+          id = "openai/gpt-6.2-astra";
+          window = 1050000;
+          catalogWindow = 272000;
+        }
+        {
+          id = "openai/gpt-6.2-sol";
+          window = 1050000;
+          catalogWindow = 272000;
+        }
+        {
+          id = "zai-coding-cn/glm-5.3-flash";
+          window = 1000000;
+        }
+        {
+          id = "zai-coding-cn/glm-5.4";
+          window = 1000000;
+        }
+      ];
+      parts = lib.splitString "/";
+      modelsJson = (pkgs.formats.json { }).generate "pi-models.json" {
+        providers = builtins.mapAttrs (provider: entries: {
+          modelOverrides = builtins.listToAttrs (
+            map (m: {
+              name = builtins.elemAt (parts m.id) 1;
+              value.contextWindow = m.window;
+            }) entries
+          );
+        }) (lib.groupBy (m: builtins.head (parts m.id)) (builtins.filter (m: m ? catalogWindow) models));
+      };
+
       declaredSettings = (pkgs.formats.json { }).generate "pi-declared-settings.json" {
         showCacheMissNotices = true;
         collapseChangelog = true;
@@ -115,22 +162,20 @@
           "+grep"
           "+find"
         ];
-        # Compact at about contextWindow/e used tokens; reserve the rest of the model window.
-        compaction.modelOverrides = {
-          "deepseek/deepseek-flash".reserveTokens = 632121;
-          "zai-coding-cn/glm-5.3".reserveTokens = 632121;
-          "zai-coding-cn/glm-5.3-flash".reserveTokens = 632121;
-          "openai/gpt-6.2-sol".reserveTokens = 663727;
-          "openai/gpt-6.2-astra".reserveTokens = 663727;
-          "google/gemini-3.8-flash".reserveTokens = 662827;
-        };
+        enabledModels = map (m: m.id) models;
+        compaction.modelOverrides = builtins.listToAttrs (
+          map (m: {
+            name = m.id;
+            value.reserveTokens = reserve m.window;
+          }) models
+        );
       };
       declaredMcp = (pkgs.formats.json { }).generate "pi-declared-mcp.json" { inherit mcpServers; };
 
       mergeObject = pkgs.writeText "pi-merge-object.jq" "$dynamic * $static";
       mergeSettings = pkgs.writeText "pi-merge-settings.jq" ''
         ($dynamic * $static)
-        | del(.enabledModels)
+        | .compaction.modelOverrides |= with_entries(select($static.compaction.modelOverrides[.key] != null))
       '';
       managedConfigs = [
         {
@@ -146,8 +191,7 @@
       ];
     in
     {
-      # Use the GPT context window, not the smaller pricing tier.
-      home.file.".pi/agent/models.json".source = ./models.json;
+      home.file.".pi/agent/models.json".source = modelsJson;
       home.file.".pi/agent/APPEND_SYSTEM.md".source = ./APPEND_SYSTEM.md;
 
       home.activation.piSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
