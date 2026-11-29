@@ -85,14 +85,14 @@ in
         };
       };
 
-      systemd.user.services.t3code.Service.Environment = [
+      systemd.user.services.t3code.Service.Environment =
         # With linger the unit starts at boot, before any login session: the
         # PAM/session environment (DIRENV_CONFIG included) is only imported
         # into the user manager at desktop login, and direnv never falls back
         # to /etc/direnv on its own.
-        "DIRENV_CONFIG=${shellEnvironment.login.DIRENV_CONFIG}"
-        "PATH=${shellEnvironment.path}"
-      ];
+        lib.mapAttrsToList (name: value: "${name}=${value}") shellEnvironment.login ++ [
+          "PATH=${shellEnvironment.path}"
+        ];
 
       home.activation.t3codeDesktopSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
         lib.hm.generators.mkImpureConfigMerger {
