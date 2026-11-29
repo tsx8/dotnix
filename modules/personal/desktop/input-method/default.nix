@@ -139,19 +139,14 @@
 
         "fcitx5/rime/build".source = config.lib.file.mkOutOfStoreSymlink rimeBuildDir;
 
-        "fcitx5/rime/.dotnix-generation" = {
-          text = "${rimeData}\n";
-
-          onChange = ''
-            rimeDataChanged=1
-          '';
-        };
+        "fcitx5/rime/.dotnix-generation".text = "${rimeData}\n";
       };
 
-      home.activation.deployRime = lib.hm.dag.entryAfter [ "onFilesChange" ] ''
+      home.activation.deployRime = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        generation_marker="home-files/${lib.removePrefix "${config.home.homeDirectory}/" "${config.xdg.dataHome}/fcitx5/rime/.dotnix-generation"}"
         run mkdir -p ${lib.escapeShellArg rimeBuildDir}
 
-        if [[ -v rimeDataChanged ]]; then
+        if ! cmp -s -- "$oldGenPath/$generation_marker" "$newGenPath/$generation_marker"; then
           # Normalized store mtimes cannot invalidate the librime build cache.
           run rm -rf ${lib.escapeShellArg rimeBuildDir}
           run mkdir -p ${lib.escapeShellArg rimeBuildDir}
