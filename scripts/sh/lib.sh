@@ -66,3 +66,35 @@ require_mount() {
     return 1
   fi
 }
+
+mounted_system_disk() {
+  local configured root real
+
+  configured="$(
+    nix_readonly eval --raw .#nixosConfigurations.maco.config.disko.devices.disk.system.device
+  )"
+  real="$(
+    whole_disk_device "$configured" "configure a valid system disk in modules/machine/storage/layout.data.nix"
+  )" || return 1
+  root="$(
+    nix_readonly eval --raw '.#nixosConfigurations.maco.config.fileSystems."/".device'
+  )"
+  require_mount /mnt "$root" "$real" /@root btrfs || return 1
+  printf '%s\n' "$real"
+}
+
+require_unshadowed() {
+  local host="$1" path="$2" target
+
+  if [[ "$(realpath -m -- "$path")" != "$path" ]]; then
+    echo "error: $path resolves to another location; files there would not land on the system disk" >&2
+    return 1
+  fi
+  while IFS= read -r target; do
+    if [[ "$target/" == "$host/"* && "$target" != "$host" &&
+          ( "$target" == "$path" || "$path/" == "$target/"* ) ]]; then
+      echo "error: $target is a separate mount; files under $path would not land on the system disk" >&2
+      return 1
+    fi
+  done < <(findmnt -rn --output TARGET)
+}

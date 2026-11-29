@@ -11,14 +11,7 @@ fi
 
 cd "$repo_root"
 
-configured_device="$(
-  nix_readonly eval --raw \
-    .#nixosConfigurations.maco.config.disko.devices.disk.system.device
-)"
-
-real_device="$(
-  whole_disk_device "$configured_device" "configure a valid system disk in modules/machine/storage/layout.data.nix"
-)" || exit 1
+real_device="$(mounted_system_disk)" || exit 1
 
 root_device="$(
   nix_readonly eval --raw \
@@ -29,7 +22,6 @@ boot_device="$(
     '.#nixosConfigurations.maco.config.fileSystems."/boot".device'
 )"
 
-require_mount /mnt "$root_device" "$real_device" /@root btrfs || exit 1
 require_mount /mnt/home "$root_device" "$real_device" /@home btrfs || exit 1
 require_mount /mnt/nix "$root_device" "$real_device" /@nix btrfs || exit 1
 require_mount /mnt/boot "$boot_device" "$real_device" / vfat || exit 1
@@ -45,9 +37,9 @@ if [[ "$facter_enabled" != "true" ]]; then
   exit 1
 fi
 
-machine_key="/mnt$(
-  nix_readonly eval --raw .#nixosConfigurations.maco.config.sops.age.keyFile
-)"
+key_file="$(nix_readonly eval --raw .#nixosConfigurations.maco.config.sops.age.keyFile)"
+machine_key="/mnt$key_file"
+require_unshadowed /mnt "$(dirname "$machine_key")" || exit 1
 
 if ! sudo test -s "$machine_key"; then
   echo "error: machine SOPS identity is missing or empty:" >&2

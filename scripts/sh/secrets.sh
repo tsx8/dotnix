@@ -13,11 +13,7 @@ cd "$repo_root"
 
 identity_dir="$repo_root/modules/machine/identity"
 
-if ! mountpoint -q /mnt; then
-  echo "error: /mnt is not mounted" >&2
-  echo "run scripts/sh/disk.sh first" >&2
-  exit 1
-fi
+mounted_system_disk >/dev/null || exit 1
 
 for file in recovery-key.age secrets.yaml .sops.yaml; do
   if [[ ! -f "$identity_dir/$file" ]]; then
@@ -46,9 +42,9 @@ mkdir -m 0700 "$verify_home"
 cp -p "$identity_dir/.sops.yaml" "$backup_config"
 cp -p "$identity_dir/secrets.yaml" "$backup_secrets"
 
-machine_key="/mnt$(
-  nix_readonly eval --raw .#nixosConfigurations.maco.config.sops.age.keyFile
-)"
+key_file="$(nix_readonly eval --raw .#nixosConfigurations.maco.config.sops.age.keyFile)"
+machine_key="/mnt$key_file"
+require_unshadowed /mnt "$(dirname "$machine_key")" || exit 1
 created_machine_key=false
 committed=false
 

@@ -37,7 +37,7 @@ findmnt --submounts --mountpoint /mnt --output TARGET,SOURCE,FSTYPE
 
 确认 `/mnt`、`/mnt/home`、`/mnt/nix` 和 `/mnt/boot` 都属于刚选的系统盘，前三者分别使用 `@root`、`@home` 和 `@nix`。不符就停止。
 
-下一步会生成或复用 `/mnt/var/lib/sops-nix/key.txt`，并重写仓库的 SOPS 接收者配置和密文。接收者为恢复身份和当前机器。确认这两项变更已获批准后，在脚本提示时输入恢复口令：
+脚本先确认 `/mnt` 是系统盘的 `@root` 子卷、密钥路径没有被别的挂载或符号链接引到别处，再生成或复用 `/mnt/var/lib/sops-nix/key.txt`，并重写仓库的 SOPS 接收者配置和密文。接收者为恢复身份和当前机器。确认这两项变更已获批准后，在脚本提示时输入恢复口令：
 
 ```bash
 ./scripts/sh/secrets.sh
