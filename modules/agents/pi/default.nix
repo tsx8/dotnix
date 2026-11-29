@@ -3,6 +3,9 @@
   inputs,
   ...
 }:
+let
+  inherit (config) flake;
+in
 {
   dotnix.modules.nixos =
     { pkgs, ... }:
@@ -22,20 +25,21 @@
           export BASH_ENV=/etc/direnv/bash-env
           exec ${pi}/bin/pi "$@"
         '')
-        config.flake.packages.${system}.mcp-dotnix
-        config.flake.packages.${system}.mcp-nixos
+        flake.packages.${system}.mcp-dotnix
+        flake.packages.${system}.mcp-nixos
       ];
     };
 
   dotnix.modules.home =
     {
+      config,
       lib,
       osConfig,
       pkgs,
       ...
     }:
     let
-      mcpPackages = config.flake.packages.${pkgs.stdenv.hostPlatform.system};
+      mcpPackages = flake.packages.${pkgs.stdenv.hostPlatform.system};
 
       mcpServers = {
         mcp-deepseek-search = {
@@ -172,21 +176,27 @@
       };
       declaredMcp = (pkgs.formats.json { }).generate "pi-declared-mcp.json" { inherit mcpServers; };
 
-      mergeObject = pkgs.writeText "pi-merge-object.jq" "$dynamic * $static";
-      mergeSettings = pkgs.writeText "pi-merge-settings.jq" ''
-        ($dynamic * $static)
-        | .compaction.modelOverrides |= with_entries(select($static.compaction.modelOverrides[.key] != null))
-      '';
       managedConfigs = [
         {
           name = "settings.json";
           static = declaredSettings;
-          filter = mergeSettings;
+          jqOperation = ''
+            ($dynamic * $static)
+            | .compaction.modelOverrides |= with_entries(select($static.compaction.modelOverrides[.key] != null))
+          '';
         }
         {
           name = "mcp.json";
           static = declaredMcp;
-          filter = mergeObject;
+          jqOperation = ''
+            ($dynamic * $static)
+            | .mcpServers |= with_entries(
+              if $static.mcpServers[.key].toolExposure? != null
+              then .value.toolExposure = $static.mcpServers[.key].toolExposure
+              else .
+              end
+            )
+          '';
         }
       ];
     in
@@ -195,67 +205,16 @@
       home.file.".pi/agent/APPEND_SYSTEM.md".source = ./APPEND_SYSTEM.md;
 
       home.activation.piSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
-        ''
-          merge_pi_config() (
-            set -euo pipefail
-            config_path="$1"
-            static_path="$2"
-            filter_path="$3"
-            create="$4"
-            snapshot_path=
-            candidate_path=
-            trap '[[ -z "$snapshot_path" ]] || rm -f -- "$snapshot_path"; [[ -z "$candidate_path" ]] || rm -f -- "$candidate_path"' EXIT
-
-            if [[ -v DRY_RUN ]]; then
-              echo "Would merge declared Pi config into $config_path"
-              exit 0
-            fi
-            if [[ ! -e "$config_path" && ! -L "$config_path" ]] && (( ! create )); then
-              exit 0
-            fi
-            if [[ -L "$config_path" || ( -e "$config_path" && ( ! -f "$config_path" || ! -w "$config_path" ) ) ]]; then
-              echo "Pi config at '$config_path' must be a regular writable file" >&2
-              exit 1
-            fi
-
-            ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$config_path")" || exit 1
-            dynamic='{}'
-            if [[ -e "$config_path" ]]; then
-              snapshot_path="$(${pkgs.coreutils}/bin/mktemp "$config_path.snapshot.XXXXXX")" || exit 1
-              ${pkgs.coreutils}/bin/cp -p -- "$config_path" "$snapshot_path" || exit 1
-              if ! dynamic="$(${pkgs.jq}/bin/jq -e 'select(type == "object")' "$snapshot_path" 2>/dev/null)"; then
-                echo "Pi config at '$config_path' is not a JSON object; leaving the file unchanged" >&2
-                exit 1
-              fi
-            fi
-
-            if ! merged="$(${pkgs.jq}/bin/jq -n -f "$filter_path" \
-              --argjson dynamic "$dynamic" \
-              --argjson static "$(${pkgs.coreutils}/bin/cat "$static_path")")"; then
-              echo "Merging Pi config for '$config_path' failed" >&2
-              exit 1
-            fi
-
-            candidate_path="$(${pkgs.coreutils}/bin/mktemp "$config_path.candidate.XXXXXX")" || exit 1
-            printf '%s\n' "$merged" > "$candidate_path" || exit 1
-            if [[ -n "$snapshot_path" ]]; then
-              ${pkgs.coreutils}/bin/chmod --reference="$snapshot_path" -- "$candidate_path" || exit 1
-              if [[ -L "$config_path" ]] || ! ${pkgs.diffutils}/bin/cmp -s -- "$snapshot_path" "$config_path"; then
-                echo "Pi config at '$config_path' changed during activation; keeping the newer file" >&2
-                exit 1
-              fi
-            elif [[ -e "$config_path" || -L "$config_path" ]]; then
-              echo "Pi config at '$config_path' was created during activation; keeping the newer file" >&2
-              exit 1
-            fi
-            ${pkgs.coreutils}/bin/mv -f -- "$candidate_path" "$config_path" || exit 1
-            candidate_path=
-          )
-        ''
-        + lib.concatMapStrings (cfg: ''
-          merge_pi_config "$HOME/.pi/agent/${cfg.name}" '${cfg.static}' '${cfg.filter}' ${
-            if cfg.create or true then "1" else "0"
-          } || exit 1
+        lib.concatMapStrings (cfg: ''
+          ${lib.hm.generators.mkImpureConfigMerger {
+            inherit pkgs;
+            format = "json";
+            empty = "{}";
+            inherit (cfg) jqOperation;
+            path = "${config.home.homeDirectory}/.pi/agent/${cfg.name}";
+            staticSettings = cfg.static;
+            mode = "600";
+          }}
         '') managedConfigs
       );
     };
