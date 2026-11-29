@@ -263,7 +263,7 @@ def _run(command: list[str], timeout: float = 10.0) -> subprocess.CompletedProce
 
 def _realpath(path: str | Path) -> str | None:
     try:
-        return os.path.realpath(path)
+        return os.path.realpath(path, strict=True)
     except OSError:
         return None
 
@@ -301,6 +301,8 @@ def _first_text(value: JsonObject, names: tuple[str, ...]) -> str | None:
 def system_status() -> SystemStatus:
     state = _run([SYSTEMCTL, "is-system-running"])
     failed = _run([SYSTEMCTL, "--failed", "--no-legend", "--plain", "--no-pager"])
+    if failed.returncode != 0:
+        raise RuntimeError("systemctl --failed failed")
     version = _run([NIXOS_VERSION], timeout=5)
     failed_units: list[FailedUnit] = []
     for line in failed.stdout.splitlines():
