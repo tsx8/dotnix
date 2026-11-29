@@ -143,7 +143,7 @@
         generation_marker="home-files/${lib.removePrefix "${config.home.homeDirectory}/" "${config.xdg.dataHome}/fcitx5/rime/.dotnix-generation"}"
         run mkdir -p ${lib.escapeShellArg rimeBuildDir}
 
-        if ! cmp -s -- "$oldGenPath/$generation_marker" "$newGenPath/$generation_marker"; then
+        if [[ -z "''${oldGenPath:-}" ]] || ! cmp -s -- "$oldGenPath/$generation_marker" "$newGenPath/$generation_marker"; then
           # Normalized store mtimes cannot invalidate the librime build cache.
           run rm -rf ${lib.escapeShellArg rimeBuildDir}
           run mkdir -p ${lib.escapeShellArg rimeBuildDir}
