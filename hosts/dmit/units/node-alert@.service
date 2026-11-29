@@ -1,0 +1,6 @@
+[Unit]
+Description=Node watchdog: alert for failed unit %i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/nodewd/nodewd.py alert "unit %i entered failed state"

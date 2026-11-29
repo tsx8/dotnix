@@ -1,5 +1,5 @@
 {
-  description = "NixOS desktop configuration";
+  description = "maco NixOS configuration and DMIT service releases";
 
   inputs = {
     flake-parts = {
@@ -74,7 +74,10 @@
 
   outputs =
     inputs:
-    inputs.flake-parts.lib.mkFlake { inherit inputs; } (
-      inputs.import-tree.filter (path: !inputs.nixpkgs.lib.hasSuffix ".data.nix" path) ./modules
-    );
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+      imports = [
+        (inputs.import-tree.filter (path: !inputs.nixpkgs.lib.hasSuffix ".data.nix" path) ./modules)
+        ./hosts/dmit
+      ];
+    };
 }

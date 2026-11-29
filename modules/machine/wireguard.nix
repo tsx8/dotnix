@@ -1,3 +1,6 @@
+let
+  link = import ../../links/maco-dmit.data.nix;
+in
 {
   dotnix.modules.nixos =
     { config, ... }:
@@ -10,13 +13,13 @@
         restartUnits = [ "wg-quick-wg-dmit.service" ];
         content = ''
           [Interface]
-          Address = 100.64.0.2/32
+          Address = ${link.macoAddress}/32
           PrivateKey = ${config.sops.placeholder.wg-dmit-private-key}
 
           [Peer]
           PublicKey = jjjUwGA2durYXynhai54fYkToFFUT5YawRFZaPHNqSw=
-          Endpoint = ${config.sops.placeholder.dae-node-ip}:51820
-          AllowedIPs = 100.64.0.1/32
+          Endpoint = ${config.sops.placeholder.dae-node-ip}:${toString link.dmitPort}
+          AllowedIPs = ${link.dmitAddress}/32
           PersistentKeepalive = 25
         '';
       };

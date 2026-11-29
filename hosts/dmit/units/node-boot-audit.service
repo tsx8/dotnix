@@ -1,0 +1,7 @@
+[Unit]
+Description=Node watchdog: classify the previous boot
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/nodewd/nodewd.py boot-audit

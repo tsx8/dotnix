@@ -1,0 +1,8 @@
+[Unit]
+Description=Node watchdog: health checks
+After=xray.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/nodewd/nodewd.py health
+Nice=5

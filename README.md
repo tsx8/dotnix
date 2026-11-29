@@ -1,6 +1,6 @@
 # dotnix
 
-[flake.nix](flake.nix) 声明单机 `maco` 的 NixOS 配置。系统入口是 `nixosConfigurations.maco`。桌面使用 KDE Plasma，T3 Code nightly 使用系统安装的 Pi，手机配对后可与桌面连接同一代理服务。
+[flake.nix](flake.nix) 声明 `maco` 的 NixOS 配置，并为运行 Debian 的 [DMIT 节点](docs/dmit.md)构建服务配置包。只有 `maco` 由 NixOS 整机管理，系统入口是 `nixosConfigurations.maco`。桌面使用 KDE Plasma，T3 Code nightly 使用系统安装的 Pi，手机配对后可与桌面连接同一代理服务。
 
 - [从 Live ISO 安装](docs/install.md)
 - [开发命令与验证要求](docs/development.md)
