@@ -3,12 +3,14 @@
 set -uo pipefail
 
 GC_AGE=${TMUX_AUTO_GC_AGE:-86400}
+GRACE=${TMUX_AUTO_GRACE:-5}
 SHELLS='fish|bash|zsh|sh|dash'
 FORMAT=$'#{session_attached}\t#{session_activity}\t#{session_created}\t#{session_name}'
 
+# A detached session younger than the grace period is another terminal between creating and attaching.
 restore_target() {
   tmux list-sessions -F "$FORMAT" 2>/dev/null |
-    awk -F'\t' '$1 == 0' |
+    awk -F'\t' -v grace="$GRACE" -v now="$(date +%s)" '$1 == 0 && now - $3 >= grace' |
     sort -t$'\t' -k2,2nr -k3,3nr |
     head -n 1 |
     cut -f4-
@@ -58,10 +60,6 @@ attach_session() {
 
 main() {
   command -v tmux >/dev/null 2>&1 || fallback
-  if [[ ${1:-} == gc ]]; then
-    gc
-    return 0
-  fi
   gc
   local target name
   target=$(restore_target)
@@ -69,12 +67,14 @@ main() {
     attach_session "$target"
     return
   fi
-  name=$(new_session_name)
-  if tmux new-session -d -s "$name" -c "$PWD"; then
-    attach_session "$name"
-  else
-    fallback
-  fi
+  for _ in 1 2 3; do
+    name=$(new_session_name)
+    if tmux new-session -d -s "$name" -c "$PWD"; then
+      attach_session "$name"
+      return
+    fi
+  done
+  fallback
 }
 
 main "$@"
