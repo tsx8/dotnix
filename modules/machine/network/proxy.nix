@@ -6,7 +6,6 @@ in
   dotnix.modules.nixos =
     {
       config,
-      lib,
       pkgs,
       ...
     }:
@@ -88,10 +87,8 @@ in
 
       # OnSuccess would restart a manually stopped dae at every periodic login.
       systemd.services.dae = {
-        wantedBy = lib.mkForce [ "multi-user.target" ];
         wants = [ "buaa-login.service" ];
         after = [ "buaa-login.service" ];
-        serviceConfig.Restart = "on-failure";
       };
     };
 }
