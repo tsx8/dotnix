@@ -33,7 +33,7 @@ nix develop --no-update-lock-file --no-write-lock-file --command just repo lint
 
 需要随 `repo update` 更新、但源码不由 flake 输入跟踪的远端包，登记到 [packages/update.list](../packages/update.list)。每行一个包属性，可附加 nix-update 参数。若碰到 GitHub 匿名限额，检查更新进程是否使用了 sops 为该用户渲染的 `nix.conf`。令牌对应 `gh-auth-token`，不要把明文加到更新命令。
 
-更新步骤失败后仍会执行后续步骤。网络更新步骤失败会重试一次，最终失败时打印日志目录，不撤销已成功的改动。更新只写入版本和固定输入，不构建或启动候选产物；能否构建和运行由 `just repo test` 或 `just os build` 发现。`repo update` 不是事务，不能整次回滚。
+更新步骤失败后仍会执行后续步骤。网络更新步骤失败会重试一次，最终失败时打印日志目录，不撤销已成功的改动。更新只写入版本和固定输入，不构建或启动候选产物：`just repo test` 只证明它们仍可求值，构建由对变更包的 `nix build .#<包>` 或 `just os build` 证明，能否运行按[验证分层](development.md#验证分层)实际启动确认。`repo update` 不是事务，不能整次回滚。
 
 ## 验证要求
 
