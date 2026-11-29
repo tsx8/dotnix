@@ -31,4 +31,4 @@ scripts/just/repo.just	f1434e4a54dd36b1
 scripts/sh/disk.sh	b4053f694478cbca
 scripts/sh/overlay-advisory.sh	30af5dea6fb3b78f
 scripts/sh/sync-piliplus-locks.sh	8bfbfab3f4a68d37
-scripts/sh/update.sh	6b2a8b4f6baed7c2	78b9f77a8cee55dd	f064f85f473c30a0
+scripts/sh/update.sh	6b2a8b4f6baed7c2

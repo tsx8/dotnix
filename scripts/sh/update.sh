@@ -21,7 +21,7 @@ cd -- "$repo_root"
 logs_dir="$(mktemp -d "${TMPDIR:-/tmp}/dotnix-update.XXXXXX")"
 keep_logs=0
 failures=()
-child_pid=
+spinner_pid=
 is_tty=0
 [[ -t 1 ]] && is_tty=1
 spin_frames=('⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏')
@@ -30,23 +30,19 @@ cleanup() { ((keep_logs)) || rm -rf -- "$logs_dir"; }
 trap cleanup EXIT
 on_int() {
   keep_logs=1
-  # An INT sent only to this process does not reach the background node.
-  if [[ -n "$child_pid" ]]; then
-    kill "$child_pid" 2>/dev/null || true
+  if [[ -n "$spinner_pid" ]]; then
+    kill "$spinner_pid" 2>/dev/null || true
   fi
   printf '\ninterrupted; logs kept at %s\n' "$logs_dir"
   exit 130
 }
 trap on_int INT
 
-filter_stream() {
+filter_noise() {
   grep -vE \
     -e '^\$ ' \
     -e '^fetch ' \
     -e '^using netrc file' \
-    -e '^Not updating version' \
-    -e '^No changes detected' \
-    -e '^warning: unable to download ' \
     -e 'using cached version' \
     -e '^warning: Git tree .* is dirty' \
     -e '^evaluating flake' \
@@ -58,13 +54,22 @@ filter_stream() {
     -e '^formatted ' \
     -e '^response body:' \
     -e '^\{"message":' \
+    -
+}
+
+filter_stream() {
+  filter_noise | grep -vE \
+    -e '^Not updating version' \
+    -e '^No changes detected' \
+    -e '^warning: unable to download ' \
     -e '^Traceback \(most recent call last\):$' \
     -e '^  File "' \
     -e '^    ' \
-    -e '^\.\.\.' -
+    -e '^\.\.\.' \
+    -
 }
 
-filter_log() { filter_stream <"$1" | grep -v '^$' || true; }
+filter_log() { filter_noise <"$1" | grep -v '^$' || true; }
 
 show_tail() { filter_log "$1" | tail -n 12 | sed 's/^/  /'; }
 show_details() { filter_log "$1" | head -n 8 | sed 's/^/  /'; }
@@ -120,23 +125,15 @@ flake_change_summary() {
   if [[ -n "$added" ]]; then printf '%s\n' "$added"; fi
 }
 
-# Unreaped children also pass kill -0; use the exit-code file to detect completion.
-run_logged() {
-  local log=$1 rc_file=$2
-  shift 2
-  local node_rc=0
-  "$@" >>"$log" 2>&1 || node_rc=$?
-  printf '%d\n' "$node_rc" >"$rc_file"
-}
-
 render_status() {
-  local name=$1 log=$2 t0=$3 tag=$4 rc_file=$5
+  local name=$1 log=$2 t0=$3 tag=$4
   local frame=0 cols avail line status
   cols=$(tput cols 2>/dev/null || echo 100)
   [[ "$cols" =~ ^[0-9]+$ ]] || cols=100
   ((cols < 20)) && cols=20
   avail=$((cols - ${#name} - 3))
-  while kill -0 "$child_pid" 2>/dev/null && [[ ! -s "$rc_file" ]]; do
+  trap 'exit 0' TERM
+  while :; do
     line="$(
       tail -c 4096 -- "$log" |
         tr '\r' '\n' |
@@ -164,7 +161,7 @@ pkg_update() {
 run_node() {
   local kind=$1 name=$2 retries=$3
   shift 3
-  local log="$logs_dir/$name.log" rc_file="$logs_dir/$name.rc" tries=1 rc=0 i t0 tag
+  local log="$logs_dir/$name.log" tries=1 rc=0 i t0 tag
   local before_version="" before_src=""
   if [[ $kind == pkg ]]; then
     before_version=$(nix_readonly eval --raw ".#${name}.version" 2>/dev/null || true)
@@ -178,19 +175,21 @@ run_node() {
       sleep 2
     fi
     : >"$log"
-    rm -f -- "$rc_file"
     t0=$SECONDS
     tag=""
     if ((i > 1)); then tag="retry $i/$tries "; fi
-    run_logged "$log" "$rc_file" "$@" &
-    child_pid=$!
+    rc=0
     if ((is_tty)); then
-      render_status "$name" "$log" "$t0" "$tag" "$rc_file"
+      render_status "$name" "$log" "$t0" "$tag" &
+      spinner_pid=$!
     fi
-    wait "$child_pid" || true
-    child_pid=
-    rc=$(cat -- "$rc_file" 2>/dev/null || true)
-    rc=${rc:-1}
+    ( "$@" ) >>"$log" 2>&1 || rc=$?
+    if ((is_tty)); then
+      kill "$spinner_pid" 2>/dev/null || true
+      wait "$spinner_pid" 2>/dev/null || true
+      spinner_pid=
+      printf '\r\e[K'
+    fi
     if ((rc == 0)); then break; fi
   done
   if ((is_tty)); then printf '\r\e[K%s: ' "$name"; fi
