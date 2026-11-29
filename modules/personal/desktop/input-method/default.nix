@@ -12,9 +12,6 @@
             -e '/registerAction("fcitx-rime-sync"/,/);/d' \
             -e '/updateSchemaMenu();/d' \
             src/rimeengine.cpp
-
-          substituteInPlace src/rime.conf.in \
-            --replace-fail 'Configurable=True' 'Configurable=False'
         '';
       });
     in
