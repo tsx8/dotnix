@@ -40,9 +40,15 @@
         "x-scheme-handler/codex" = "chatgpt.desktop";
       };
       associations.added = {
+        "text/html" = "google-chrome.desktop";
         "x-scheme-handler/codex" = "chatgpt.desktop";
+        "x-scheme-handler/http" = "google-chrome.desktop";
+        "x-scheme-handler/https" = "google-chrome.desktop";
         "x-scheme-handler/zcode" = "zcode.desktop";
       };
     };
+    # KDE rewrites this file at login, turning the link into a regular file that fails the
+    # next activation; the declared associations take it back instead.
+    xdg.configFile."mimeapps.list".force = true;
   };
 }
