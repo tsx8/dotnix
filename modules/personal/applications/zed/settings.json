@@ -4,8 +4,7 @@
     "metrics": false
   },
   "agent": {
-    // The Git panel refuses to generate a commit message unless the agent is enabled.
-    "enabled": true,
+    "enabled": false,
     "button": false,
     "threads_sidebar": {
       "auto_open": false

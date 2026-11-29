@@ -10,7 +10,11 @@
     };
 
   dotnix.modules.home = {
-    xdg.configFile."zed/settings.json".source = ./settings.json;
-    xdg.configFile."zed/keymap.json".source = ./keymap.json;
+    programs.zed-editor = {
+      enable = true;
+      package = null;
+      userSettings = builtins.fromJSON (builtins.readFile ./settings.json);
+      userKeymaps = builtins.fromJSON (builtins.readFile ./keymap.json);
+    };
   };
 }
