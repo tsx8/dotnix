@@ -92,6 +92,14 @@
             nix_versions = "deferred";
           };
         };
+        rea = {
+          command = lib.getExe mcpPackages.rea;
+          args = [ "mcp" ];
+          description = "Reverse engineering: decompile, trace features, and capture runtime evidence from binaries, packages, apps, and protocols.";
+          exposure = "hidden";
+          timeout = 900;
+          toolExposure."*" = "deferred";
+        };
       };
 
       declaredSettings = (pkgs.formats.json { }).generate "pi-declared-settings.json" {

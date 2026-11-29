@@ -393,6 +393,22 @@
         "type": "github"
       }
     },
+    "rea-prompts": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793883518,
+        "narHash": "sha256-x1Dv4wEzj6ZJiIuWE8UHbFrwNq+2kZVJgY6+99rclqY=",
+        "owner": "JoasASantos",
+        "repo": "REA-Prompts",
+        "rev": "9756618f25af1920c8965f8969820eed22247936",
+        "type": "github"
+      },
+      "original": {
+        "owner": "JoasASantos",
+        "repo": "REA-Prompts",
+        "type": "github"
+      }
+    },
     "rime-frost": {
       "flake": false,
       "locked": {
@@ -423,6 +439,7 @@
         "nix-update": "nix-update",
         "nixpkgs": "nixpkgs",
         "obelisk-skill": "obelisk-skill",
+        "rea-prompts": "rea-prompts",
         "rime-frost": "rime-frost",
         "simple-live-app": "simple-live-app",
         "sops-nix": "sops-nix"

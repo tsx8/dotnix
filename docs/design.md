@@ -14,7 +14,7 @@
 
 NixOS 提供跨项目的应用、Nix 和 direnv。Home Manager 只管理用户配置，保留生成会话变量所需的包。[devShell](../modules/maintenance/development/default.nix) 单独导入 nixpkgs，为项目命令锁定依赖，不继承系统的包许可策略。direnv 只监视开发环境及其本地依赖，修改桌面配置不应触发环境重建。
 
-交互式 fish 有 direnv 钩子，代理启动的非登录 Bash 没有。因此 [Pi 的启动脚本](../modules/agents/pi/default.nix) 为子进程设置 `BASH_ENV`，复用相同的 direnv 授权和缓存，不改变其他程序的 shell 环境。[加载脚本](../modules/agents/bash-env.sh) 隐去状态日志，保留错误。外部共享技能放在 `~/.agents/skills/`，不依赖某个代理安装扩展。
+交互式 fish 有 direnv 钩子，代理启动的非登录 Bash 没有。因此 [Pi 的启动脚本](../modules/agents/pi/default.nix) 为子进程设置 `BASH_ENV`，复用相同的 direnv 授权和缓存，不改变其他程序的 shell 环境。[加载脚本](../modules/agents/bash-env.sh) 隐去状态日志，保留错误。外部共享技能放在 `~/.agents/skills/`，不依赖某个代理安装扩展。REA 由[自带引擎集合的包](../packages/rea/package.nix)提供，只作为 MCP 服务使用：引擎只出现在服务进程的 PATH 里，不进桌面环境。`rea setup` 不参与部署，注册和技能都由 Home Manager 写定。逆向提问库 [REA-Prompts](https://github.com/JoasASantos/REA-Prompts) 由 `rea-prompts` 输入锁定，装配进同一个[技能](../modules/agents/tools/rea/SKILL.md)，不挂在技能根下，也不为每个 prompt 包登记条目。装配产物的约定是：REAP 出流程，REA 出机制，技能里只有一个 `SKILL.md`，两者的正文原样保留，只去表头和挪动路由章节。
 
 ## 文档与约束
 

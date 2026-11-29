@@ -66,6 +66,11 @@
       flake = false;
     };
 
+    rea-prompts = {
+      url = "github:JoasASantos/REA-Prompts";
+      flake = false;
+    };
+
     simple-live-app = {
       url = "github:xiaoyaocz/dart_simple_live";
       flake = false;
