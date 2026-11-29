@@ -152,10 +152,60 @@ render_status() {
   done
 }
 
+# Run one package update on a copy of the tracked files and bring back only what it changed under
+# packages/, so a failed update leaves the working tree as it was and a retry starts clean.
+staged_update() {
+  local stage path
+  local changed=()
+  local rc=0
+  stage="$(mktemp -d "${TMPDIR:-/tmp}/dotnix-update-stage.XXXXXX")"
+  staged_update_in "$stage" "$@" || rc=$?
+  rm -rf -- "$stage"
+  return "$rc"
+}
+
+staged_update_in() {
+  local stage=$1
+  local log=$2
+  shift 2
+  local path
+  local changed=()
+  git ls-files -z |
+    while IFS= read -r -d '' path; do
+      [[ -e $path || -L $path ]] && printf '%s\0' "$path"
+    done |
+    tar --null -T - -cf - | tar -C "$stage" -xf - || return 1
+  (
+    cd -- "$stage"
+    git init -q
+    git add -A
+    git -c user.name=dotnix-update -c user.email=dotnix-update@localhost commit -qm snapshot
+    "$@"
+  ) >>"$log" 2>&1 || return $?
+  while IFS= read -r -d '' path; do changed+=("$path"); done < <(
+    cd -- "$stage" && git add -A && git diff --cached --name-only -z
+  )
+  for path in "${changed[@]}"; do
+    if [[ $path != packages/* ]]; then
+      printf 'refusing to bring back %s: the update changed a file outside packages/\n' "$path" >&2
+      return 1
+    fi
+  done
+  for path in "${changed[@]}"; do
+    if [[ -e $stage/$path ]]; then
+      mkdir -p -- "$(dirname -- "$path")"
+      cp -- "$stage/$path" "$path"
+    else
+      rm -f -- "$path"
+    fi
+  done
+  return 0
+}
+
 pkg_update() {
   local name=$1
   shift
-  nix-update "$name" --flake "$@"
+  staged_update "$logs_dir/$name.log" nix-update "$name" --flake "$@"
 }
 
 run_node() {
