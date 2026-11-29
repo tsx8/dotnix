@@ -75,6 +75,11 @@ in
         joinNetworks = [ "a0cbf4b62a7da602" ];
       };
 
+      systemd.tmpfiles.rules = [
+        "d /var/lib/zerotier-one/moons.d 0755 root root -"
+        "C+ /var/lib/zerotier-one/moons.d/0000003ec788745e.moon 0444 root root - ${./moons/0000003ec788745e.moon}"
+      ];
+
       systemd.services.zerotierone.wantedBy = lib.mkForce [ ];
 
       security.polkit.enable = true;
