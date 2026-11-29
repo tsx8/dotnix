@@ -21,7 +21,7 @@
       formatter = pkgs.nixfmt-tree;
 
       packages = {
-        inherit (pkgs) nixf-diagnose nixos-install;
+        inherit (pkgs) nixos-install;
       };
 
       devShells.default = pkgs.mkShell {
@@ -36,7 +36,6 @@
           pkgs.nix-prefetch-git
 
           pkgs.nixfmt-tree
-          pkgs.nixfmt
           pkgs.nixf-diagnose
           pkgs.statix
           pkgs.shellcheck

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [ "${1:-}" != "switch" ]; then
-  echo "usage: os.sh switch [label]" >&2
-  exit 2
-fi
-
 # shellcheck source=lib.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
+
+if [[ $# -gt 1 ]]; then
+  echo "usage: os.sh [label]" >&2
+  exit 2
+fi
 cd "$repo_root"
 
-label="${2-}"
+label="${1-}"
 if [ -z "$label" ]; then
   label="$("$repo_root/scripts/sh/worktree-label.sh")"
 fi
