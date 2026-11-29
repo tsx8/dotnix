@@ -1,83 +1,41 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-NIX_CONFIG="$(printf '%s\n%s\n' \
-  "${NIX_CONFIG:-}" \
-  'experimental-features = nix-command flakes')"
-export NIX_CONFIG
+# shellcheck source=lib.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 
 if [[ $# -ne 0 ]]; then
   echo "usage: $0" >&2
   exit 2
 fi
 
-repo_root="$(
-  cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
-  pwd
-)"
-
 cd "$repo_root"
 
 configured_device="$(
-  nix eval --no-update-lock-file --no-write-lock-file --raw \
+  nix_readonly eval --raw \
     .#nixosConfigurations.maco.config.disko.devices.disk.system.device
 )"
 
-if [[ "$configured_device" != /dev/disk/by-id/* || ! -L "$configured_device" || ! -b "$configured_device" ]]; then
-  echo "error: configure a valid system disk in modules/machine/storage/layout.data.nix" >&2
-  exit 1
-fi
-
-real_device="$(realpath "$configured_device")"
-if [[ "$(lsblk -dnro TYPE "$real_device")" != disk ]]; then
-  echo "error: the system role must refer to a whole disk" >&2
-  exit 1
-fi
-
-require_mount() {
-  local path="$1" expected_device="$2" expected_root="$3" expected_type="$4"
-  local source parent
-
-  if ! source="$(findmnt --mountpoint "$path" --noheadings --raw --output SOURCE)"; then
-    echo "error: $path is not mounted; run scripts/sh/disk.sh system first" >&2
-    exit 1
-  fi
-  source="${source%%\[*}"
-
-  if [[ ! -b "$expected_device" || ! -b "$source" || "$(realpath "$source")" != "$(realpath "$expected_device")" ]]; then
-    echo "error: $path is not mounted from $expected_device" >&2
-    exit 1
-  fi
-
-  parent="$(lsblk -dnro PKNAME "$(realpath "$expected_device")")"
-  if [[ -z "$parent" || "$(realpath "/dev/$parent")" != "$real_device" ]]; then
-    echo "error: $path is not on the configured system disk" >&2
-    exit 1
-  fi
-
-  if [[ "$(findmnt --mountpoint "$path" --noheadings --raw --output FSROOT)" != "$expected_root" ||
-        "$(findmnt --mountpoint "$path" --noheadings --raw --output FSTYPE)" != "$expected_type" ]]; then
-    echo "error: $path has the wrong filesystem or subvolume" >&2
-    exit 1
-  fi
-}
+real_device="$(
+  whole_disk_device "$configured_device" "configure a valid system disk in modules/machine/storage/layout.data.nix"
+)" || exit 1
 
 root_device="$(
-  nix eval --no-update-lock-file --no-write-lock-file --raw \
+  nix_readonly eval --raw \
     '.#nixosConfigurations.maco.config.fileSystems."/".device'
 )"
 boot_device="$(
-  nix eval --no-update-lock-file --no-write-lock-file --raw \
+  nix_readonly eval --raw \
     '.#nixosConfigurations.maco.config.fileSystems."/boot".device'
 )"
 
-require_mount /mnt "$root_device" /@root btrfs
-require_mount /mnt/home "$root_device" /@home btrfs
-require_mount /mnt/nix "$root_device" /@nix btrfs
-require_mount /mnt/boot "$boot_device" / vfat
+require_mount /mnt "$root_device" "$real_device" /@root btrfs || exit 1
+require_mount /mnt/home "$root_device" "$real_device" /@home btrfs || exit 1
+require_mount /mnt/nix "$root_device" "$real_device" /@nix btrfs || exit 1
+require_mount /mnt/boot "$boot_device" "$real_device" / vfat || exit 1
 
 facter_enabled="$(
-  nix eval \
+  nix_readonly eval \
     .#nixosConfigurations.maco.config.hardware.facter.enable
 )"
 
@@ -87,7 +45,9 @@ if [[ "$facter_enabled" != "true" ]]; then
   exit 1
 fi
 
-machine_key="/mnt/var/lib/sops-nix/key.txt"
+machine_key="/mnt$(
+  nix_readonly eval --raw .#nixosConfigurations.maco.config.sops.age.keyFile
+)"
 
 if ! sudo test -s "$machine_key"; then
   echo "error: machine SOPS identity is missing or empty:" >&2
@@ -119,12 +79,7 @@ case "$key_mode" in
     ;;
 esac
 
-sops="$(
-  nix build \
-    --no-link \
-    --print-out-paths \
-    .#sops
-)/bin/sops"
+sops="$(build_tool sops)/bin/sops"
 
 echo "Verifying machine identity can decrypt secrets.yaml..."
 
@@ -134,12 +89,7 @@ sudo env \
   "$sops" --config "$repo_root/modules/machine/identity/.sops.yaml" \
   decrypt "$repo_root/modules/machine/identity/secrets.yaml" >/dev/null
 
-nixos_install="$(
-  nix build \
-    --no-link \
-    --print-out-paths \
-    .#nixos-install
-)/bin/nixos-install"
+nixos_install="$(build_tool nixos-install)/bin/nixos-install"
 
 echo
 echo "Installing NixOS..."

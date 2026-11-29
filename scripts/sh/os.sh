@@ -6,10 +6,8 @@ if [ "${1:-}" != "switch" ]; then
   exit 2
 fi
 
-repo_root="$(
-  cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
-  pwd
-)"
+# shellcheck source=lib.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 cd "$repo_root"
 
 label="${2-}"

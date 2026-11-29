@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-NIX_CONFIG="$(printf '%s\n%s\n' \
-  "${NIX_CONFIG:-}" \
-  'experimental-features = nix-command flakes')"
-export NIX_CONFIG
+# shellcheck source=lib.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 
 if [[ $# -ne 1 || ( "$1" != system && "$1" != data ) ]]; then
   echo "usage: $0 <system|data>" >&2
@@ -17,15 +15,10 @@ if [[ "$role" == data ]]; then
   root_mount=/mnt-data
 fi
 
-repo_root="$(
-  cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
-  pwd
-)"
-
 cd "$repo_root"
 
 device="$(
-  nix eval --no-update-lock-file --no-write-lock-file --raw \
+  nix_readonly eval --raw \
     .#diskoConfigurations --apply "
       configs:
       if !builtins.hasAttr \"$role\" configs then
@@ -38,8 +31,7 @@ device="$(
 )"
 
 configured_device="$(
-  nix eval --no-update-lock-file --no-write-lock-file --raw \
-    ".#nixosConfigurations.maco.config.disko.devices.disk.$role.device"
+  nix_readonly eval --raw ".#nixosConfigurations.maco.config.disko.devices.disk.$role.device"
 )"
 
 if [[ "$configured_device" != "$device" ]]; then
@@ -47,24 +39,7 @@ if [[ "$configured_device" != "$device" ]]; then
   exit 1
 fi
 
-if [[ "$device" != /dev/disk/by-id/* ]]; then
-  echo "error: device must use a persistent /dev/disk/by-id/... path" >&2
-  exit 1
-fi
-
-if [[ ! -L "$device" || ! -b "$device" ]]; then
-  echo "error: not a valid block-device symlink: $device" >&2
-  exit 1
-fi
-
-real_device="$(realpath "$device")"
-device_type="$(lsblk -dnro TYPE "$real_device")"
-
-if [[ "$device_type" != disk ]]; then
-  echo "error: target must be a whole disk, not a partition" >&2
-  echo "resolved target: $real_device ($device_type)" >&2
-  exit 1
-fi
+real_device="$(whole_disk_device "$device")" || exit 1
 
 # disko unmounts the operation root recursively; another disk must not get mixed into it.
 mounts="$(findmnt --noheadings --raw --output TARGET,SOURCE)"
@@ -103,14 +78,7 @@ if [[ "$confirmation" != "$device" ]]; then
   exit 1
 fi
 
-disko="$(
-  nix build \
-    --no-link \
-    --no-update-lock-file \
-    --no-write-lock-file \
-    --print-out-paths \
-    .#disko
-)/bin/disko"
+disko="$(build_tool disko)/bin/disko"
 
 echo
 echo "Starting Disko..."

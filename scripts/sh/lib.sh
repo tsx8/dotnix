@@ -1,0 +1,68 @@
+# shellcheck shell=bash
+NIX_CONFIG="$(printf '%s\n%s\n' \
+  "${NIX_CONFIG:-}" \
+  'experimental-features = nix-command flakes')"
+export NIX_CONFIG
+
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+export repo_root
+
+nix_readonly() {
+  nix --no-update-lock-file --no-write-lock-file "$@"
+}
+
+build_tool() {
+  nix_readonly build --no-link --print-out-paths ".#$1"
+}
+
+whole_disk_device() {
+  local configured="$1" hint="${2:-}" real type problem=""
+
+  if [[ "$configured" != /dev/disk/by-id/* ]]; then
+    problem="$configured is not a persistent /dev/disk/by-id path"
+  elif [[ ! -L "$configured" || ! -b "$configured" ]]; then
+    problem="$configured is not a valid block-device symlink"
+  else
+    real="$(realpath "$configured")"
+    type="$(lsblk -dnro TYPE "$real")"
+    if [[ "$type" != disk ]]; then
+      problem="$configured is not a whole disk: $real ($type)"
+    fi
+  fi
+  if [[ -n "$problem" ]]; then
+    echo "error: $problem" >&2
+    if [[ -n "$hint" ]]; then
+      echo "hint: $hint" >&2
+    fi
+    return 1
+  fi
+  printf '%s\n' "$real"
+}
+
+require_mount() {
+  local path="$1" expected_device="$2" disk="$3" expected_root="$4" expected_type="$5"
+  local source parent
+
+  if ! source="$(findmnt --mountpoint "$path" --noheadings --raw --output SOURCE)"; then
+    echo "error: $path is not mounted; run scripts/sh/disk.sh system first" >&2
+    return 1
+  fi
+  source="${source%%\[*}"
+
+  if [[ ! -b "$expected_device" || ! -b "$source" || "$(realpath "$source")" != "$(realpath "$expected_device")" ]]; then
+    echo "error: $path is not mounted from $expected_device" >&2
+    return 1
+  fi
+
+  parent="$(lsblk -dnro PKNAME "$(realpath "$expected_device")")"
+  if [[ -z "$parent" || "$(realpath "/dev/$parent")" != "$disk" ]]; then
+    echo "error: $path is not on the configured system disk" >&2
+    return 1
+  fi
+
+  if [[ "$(findmnt --mountpoint "$path" --noheadings --raw --output FSROOT)" != "$expected_root" ||
+        "$(findmnt --mountpoint "$path" --noheadings --raw --output FSTYPE)" != "$expected_type" ]]; then
+    echo "error: $path has the wrong filesystem or subvolume" >&2
+    return 1
+  fi
+}

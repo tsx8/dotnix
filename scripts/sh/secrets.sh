@@ -1,20 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-NIX_CONFIG="$(printf '%s\n%s\n' \
-  "${NIX_CONFIG:-}" \
-  'experimental-features = nix-command flakes')"
-export NIX_CONFIG
+# shellcheck source=lib.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 
 if [[ $# -ne 0 ]]; then
   echo "usage: $0" >&2
   exit 2
 fi
-
-repo_root="$(
-  cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
-  pwd
-)"
 
 cd "$repo_root"
 
@@ -53,7 +46,9 @@ mkdir -m 0700 "$verify_home"
 cp -p "$identity_dir/.sops.yaml" "$backup_config"
 cp -p "$identity_dir/secrets.yaml" "$backup_secrets"
 
-machine_key="/mnt/var/lib/sops-nix/key.txt"
+machine_key="/mnt$(
+  nix_readonly eval --raw .#nixosConfigurations.maco.config.sops.age.keyFile
+)"
 created_machine_key=false
 committed=false
 
@@ -82,19 +77,8 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-age_package="$(
-  nix build \
-    --no-link \
-    --print-out-paths \
-    .#age
-)"
-
-sops_package="$(
-  nix build \
-    --no-link \
-    --print-out-paths \
-    .#sops
-)"
+age_package="$(build_tool age)"
+sops_package="$(build_tool sops)"
 
 age="$age_package/bin/age"
 age_keygen="$age_package/bin/age-keygen"

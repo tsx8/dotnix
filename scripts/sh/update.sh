@@ -14,7 +14,8 @@ if [[ $mode == "pkg" && $# -gt 0 ]]; then
   exit 2
 fi
 
-repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+# shellcheck source=lib.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 cd -- "$repo_root"
 
 logs_dir="$(mktemp -d "${TMPDIR:-/tmp}/dotnix-update.XXXXXX")"
@@ -166,8 +167,8 @@ run_node() {
   local log="$logs_dir/$name.log" rc_file="$logs_dir/$name.rc" tries=1 rc=0 i t0 tag
   local before_version="" before_src=""
   if [[ $kind == pkg ]]; then
-    before_version=$(nix eval --raw ".#${name}.version" 2>/dev/null || true)
-    before_src=$(nix eval --raw ".#${name}.src.drvPath" 2>/dev/null || true)
+    before_version=$(nix_readonly eval --raw ".#${name}.version" 2>/dev/null || true)
+    before_src=$(nix_readonly eval --raw ".#${name}.src.drvPath" 2>/dev/null || true)
   fi
   ((retries > 0)) && tries=2
   ((is_tty)) || printf '%s: ' "$name"
@@ -212,8 +213,8 @@ run_node() {
       ;;
     pkg)
       local m after_version after_src
-      after_version=$(nix eval --raw ".#${name}.version" 2>/dev/null || true)
-      after_src=$(nix eval --raw ".#${name}.src.drvPath" 2>/dev/null || true)
+      after_version=$(nix_readonly eval --raw ".#${name}.version" 2>/dev/null || true)
+      after_src=$(nix_readonly eval --raw ".#${name}.src.drvPath" 2>/dev/null || true)
       if [[ -n $before_version && -n $before_src ]]; then
         if [[ -z $after_version || -z $after_src ]]; then
           printf 'FAILED (package does not evaluate after the update)\n'

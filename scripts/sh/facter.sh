@@ -1,15 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-NIX_CONFIG="$(printf '%s\n%s\n' \
-  "${NIX_CONFIG:-}" \
-  'experimental-features = nix-command flakes')"
-export NIX_CONFIG
-
-repo_root="$(
-  cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
-  pwd
-)"
+# shellcheck source=lib.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 
 report="$repo_root/modules/machine/host/facter.json"
 
@@ -22,12 +15,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-facter="$(
-  nix build \
-    --no-link \
-    --print-out-paths \
-    .#nixos-facter
-)/bin/nixos-facter"
+facter="$(build_tool nixos-facter)/bin/nixos-facter"
 
 sudo "$facter" -o "$tmp"
 

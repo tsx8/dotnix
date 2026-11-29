@@ -29,6 +29,12 @@
           pkgs.just
           pkgs.nh
 
+          pkgs.curl
+          pkgs.jq
+          pkgs.yq-go
+          pkgs.python3
+          pkgs.nix-prefetch-git
+
           pkgs.nixfmt-tree
           pkgs.nixfmt
           pkgs.nixf-diagnose

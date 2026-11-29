@@ -9,7 +9,7 @@ lint: _source-ready
   @just repo _tracked-files '*.nix' | xargs -0 -r nix fmt -- --no-cache --fail-on-change
   @just repo _tracked-files '*.nix' | xargs -0 -r nix run .#nixf-diagnose --
   @statix check --config modules/maintenance/development/statix.toml
-  @just repo _tracked-files '*.sh' | xargs -0 -r shellcheck
+  @just repo _tracked-files '*.sh' | xargs -0 -r shellcheck -x --source-path=SCRIPTDIR
   @git diff --check HEAD
   @scripts/sh/overlay-advisory.sh
 
