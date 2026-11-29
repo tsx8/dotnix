@@ -1,0 +1,54 @@
+{
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false
+  },
+  "agent": {
+    // The Git panel refuses to generate a commit message unless the agent is enabled.
+    "enabled": true,
+    "button": false,
+    "threads_sidebar": {
+      "auto_open": false
+    }
+  },
+  "show_edit_predictions": false,
+  "edit_predictions": {
+    "provider": "none",
+    "button": false
+  },
+  "terminal": {
+    "button": false
+  },
+  "debugger": {
+    "button": false
+  },
+  "tasks": {
+    "enabled": false
+  },
+  "jupyter": {
+    "enabled": false
+  },
+  "gutter": {
+    "runnables": false,
+    "breakpoints": false
+  },
+  "collaboration_panel": {
+    "button": false
+  },
+  "title_bar": {
+    "show_user_picture": false,
+    "show_user_menu": false,
+    "show_sign_in": false,
+    "show_onboarding_banner": false
+  },
+  "project_panel": {
+    "dock": "left"
+  },
+  "outline_panel": {
+    "dock": "left"
+  },
+  "git_panel": {
+    "dock": "right",
+    "tree_view": true
+  }
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "context": "Workspace",
+    "bindings": {
+      "ctrl-`": null,
+      "ctrl-~": null,
+      "ctrl-?": null,
+      "ctrl-shift-d": null
+    }
+  },
+  {
+    "bindings": {
+      "f4": null
+    }
+  },
+  {
+    "context": "!AcpThread > Editor && mode == full",
+    "bindings": {
+      "ctrl-enter": null
+    }
+  },
+  {
+    "context": "Editor && mode == full",
+    "bindings": {
+      "ctrl->": null
+    }
+  }
+]
