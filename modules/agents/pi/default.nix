@@ -5,13 +5,28 @@
 }:
 let
   inherit (config) flake;
+  userName = config.dotnix.host.userName;
 in
 {
   dotnix.modules.nixos =
-    { pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       system = pkgs.stdenv.hostPlatform.system;
       pi = inputs.llm-agents.packages.${system}.pi;
+      user = config.users.users.${userName};
+      shellEnvironment = import ../shell-environment.data.nix {
+        inherit lib;
+        inherit (config) environment;
+        inherit (config.security) wrapperDir;
+        homeDirectory = user.home;
+        stateHome = "${user.home}/.local/state";
+        userName = user.name;
+      };
     in
     {
       environment.systemPackages = [
@@ -21,8 +36,14 @@ in
               pkgs.bash
               pkgs.bun
             ]
-          }:$PATH"
-          export BASH_ENV=/etc/direnv/bash-env
+          }:${shellEnvironment.path}:$PATH"
+          ${lib.concatStringsSep "\n" (
+            lib.concatLists (
+              lib.mapAttrsToList (name: value: [
+                "export ${name}=${lib.escapeShellArg value}"
+              ]) shellEnvironment.login
+            )
+          )}
           exec ${pi}/bin/pi "$@"
         '')
       ];

@@ -33,11 +33,20 @@ in
     {
       config,
       lib,
+      osConfig,
       pkgs,
       ...
     }:
     let
       t3Pkg = (packagesFor pkgs.stdenv.hostPlatform.system).t3code-nightly;
+      shellEnvironment = import ../shell-environment.data.nix {
+        inherit lib;
+        inherit (osConfig) environment;
+        inherit (osConfig.security) wrapperDir;
+        homeDirectory = config.home.homeDirectory;
+        stateHome = config.xdg.stateHome;
+        userName = config.home.username;
+      };
     in
     {
       programs.t3code = {
@@ -81,18 +90,8 @@ in
         # PAM/session environment (DIRENV_CONFIG included) is only imported
         # into the user manager at desktop login, and direnv never falls back
         # to /etc/direnv on its own.
-        "DIRENV_CONFIG=/etc/direnv"
-        "PATH=${
-          lib.concatStringsSep ":" [
-            "${config.home.homeDirectory}/.nix-profile/bin"
-            "/nix/profile/bin"
-            "${config.home.homeDirectory}/.local/state/nix/profile/bin"
-            "/etc/profiles/per-user/${config.home.username}/bin"
-            "/nix/var/nix/profiles/default/bin"
-            "/run/current-system/sw/bin"
-            "/run/wrappers/bin"
-          ]
-        }"
+        "DIRENV_CONFIG=${shellEnvironment.login.DIRENV_CONFIG}"
+        "PATH=${shellEnvironment.path}"
       ];
 
       home.activation.t3codeDesktopSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
