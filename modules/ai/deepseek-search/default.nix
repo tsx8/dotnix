@@ -42,16 +42,18 @@
             message = "deepseekKeyFile must be an absolute runtime path string outside the Nix store.";
           }
         ];
-        programs.pi.mcpServers.mcp-deepseek-search = import ../pi/python-server.nix pkgs package // {
-          description = "Web search and webpage fetching through the DeepSeek Search & Fetch APIs.";
-          # Resolve at MCP startup so plaintext stays out of the store and mcp.json.
-          env.DEEPSEEK_SEARCH_API_KEY = "!${pkgs.coreutils}/bin/cat ${lib.escapeShellArg deepseekKeyFile}";
-          exposure = "hidden";
-          toolExposure = {
-            search = "deferred";
-            fetch = "deferred";
+        programs.pi.mcpServers.mcp-deepseek-search =
+          import ../../../lib/agent/python-stdio.nix pkgs package
+          // {
+            description = "Web search and webpage fetching through the DeepSeek Search & Fetch APIs.";
+            # Resolve at MCP startup so plaintext stays out of the store and mcp.json.
+            env.DEEPSEEK_SEARCH_API_KEY = "!${pkgs.coreutils}/bin/cat ${lib.escapeShellArg deepseekKeyFile}";
+            exposure = "hidden";
+            toolExposure = {
+              search = "deferred";
+              fetch = "deferred";
+            };
           };
-        };
       };
   };
 }

@@ -2,7 +2,7 @@
 let
   server =
     pkgs: name:
-    import ../ai/pi/python-server.nix pkgs
+    import ../../lib/agent/python-stdio.nix pkgs
       config.flake.packages.${pkgs.stdenv.hostPlatform.system}.${name};
 in
 {
