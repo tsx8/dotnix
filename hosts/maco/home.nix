@@ -35,4 +35,6 @@ homeManager:
 
   home.stateVersion = "26.05";
   home.packages = lib.mkForce [ config.home.sessionVariablesPackage ];
+  # With no user packages there are no man pages for mandb to index.
+  programs.man.generateCaches = false;
 }

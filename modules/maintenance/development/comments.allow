@@ -1,6 +1,7 @@
 .gitattributes	342783d3bd3f41bb
 flake.nix	cc05d2890a82beaa
 hosts/maco/configuration.nix	8c3edf9bafd3eb67
+hosts/maco/home.nix	c8deb19dd36d11a4
 modules/ai/shell-environment/bash-env.sh	593af9881fcf5f75	e7e980ec53d5c56a
 modules/ai/shell-environment/default.nix	92649038574618f8
 modules/ai/pi/agent.nix	210bc5b1493c3abc	e61c7d8e2252afbc
@@ -25,7 +26,7 @@ modules/desktop/input-method/rime_frost.custom.yaml	40c9b122ed5018a6	85297c50b66
 modules/desktop/keyboard.nix	17c88790be6e9256	a34d43cea6f568ff	e82f072c3bbb8bd7	08228da7ec717d0e
 modules/desktop/session.nix	3f367982b0fa3b50	8e88c93ac94982ae
 modules/gaming/zerotier/default.nix	2836421489956cb1	de593d122f0401a7
-modules/terminal/session/default.nix	14a7f593c23c65e0	6fc9d4aaf63e63f6	91e8ca9689a2edf9	9769c87035afb900	c8deb19dd36d11a4	dce63e0fcbed1f25
+modules/terminal/session/default.nix	14a7f593c23c65e0	6fc9d4aaf63e63f6	91e8ca9689a2edf9	9769c87035afb900	dce63e0fcbed1f25
 modules/terminal/session/tmux-auto.sh	1feb73f275f1db3e	8e64016c306dd1cd	f1f08851789535ef
 modules/ai/deepseek-search/server.py	213511da84249dd8
 modules/desktop/piliplus/package.nix	30af79415e173150	6faf1197a0c106bb	f187a626f6470f70

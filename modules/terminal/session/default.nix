@@ -62,8 +62,5 @@
         bind N new-session
       '';
     };
-
-    # With no user packages there are no man pages for mandb to index.
-    programs.man.generateCaches = false;
   };
 }
