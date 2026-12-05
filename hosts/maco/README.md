@@ -69,7 +69,7 @@ sudo mkdir -- /mnt/home/tsxb/dotnix &&
 
 用原有密码登录 `tsxb`。在目标机的 `~/dotnix` 运行 `git status --short`，核对硬件报告、磁盘布局和 SOPS 接收者变更，再按[仓库开发与验证](../../docs/development.md)检查并保存修改。没有新配置时无需再次激活。
 
-接入校园网时，[T3 配对服务](../../modules/agents/t3code/default.nix)在校园网一侧也可达，并非只对热点开放：[maco 未启用宿主防火墙](network.nix)。
+接入校园网时，[T3 配对服务](../../modules/ai/t3code/default.nix)在校园网一侧也可达，并非只对热点开放：[maco 未启用宿主防火墙](network.nix)。
 
 ## 跨盘备份
 

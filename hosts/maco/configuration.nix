@@ -41,6 +41,11 @@ in
     ./identity.nix
     inputs.sops-nix.nixosModules.sops
     ./base.nix
+    nixos.rea
+    nixos.obelisk
+    nixos.deepseekSearch
+    nixos.t3code
+    nixos.agentShell
   ];
 
   networking.hostName = hostName;

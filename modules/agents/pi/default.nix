@@ -19,7 +19,7 @@ in
       system = pkgs.stdenv.hostPlatform.system;
       pi = inputs.llm-agents.packages.${system}.pi;
       user = config.users.users.${userName};
-      shellEnvironment = import ../shell-environment.data.nix {
+      shellEnvironment = import ../../ai/shell-environment/environment.nix {
         inherit lib;
         inherit (config) environment;
         inherit (config.security) wrapperDir;

@@ -7,11 +7,7 @@
     in
     {
       packages = {
-        mcp-dotnix = pkgs.callPackage ../../packages/mcp-dotnix/package.nix {
-          python3Packages = upstream.pythonPackages;
-        };
-
-        mcp-deepseek-search = pkgs.callPackage ../../packages/mcp-deepseek-search/package.nix {
+        mcp-dotnix = pkgs.callPackage ./mcp-dotnix/package.nix {
           python3Packages = upstream.pythonPackages;
         };
 

@@ -10,13 +10,13 @@ in
   perSystem =
     { pkgs, system, ... }:
     {
-      packages.t3code-nightly = pkgs.callPackage ../../../packages/t3code-nightly/package.nix {
+      packages.t3code-nightly = pkgs.callPackage ./package.nix {
         t3code = inputs.llm-agents.packages.${system}.t3code;
       };
     };
 
-  dotnix.modules.nixos =
-    { pkgs, ... }:
+  flake.modules.nixos.t3code =
+    { personalLogin, pkgs, ... }:
     let
       t3Pkg = (packagesFor pkgs.stdenv.hostPlatform.system).t3code-nightly;
     in
@@ -26,10 +26,10 @@ in
         t3Pkg.desktop
       ];
       # Linger serves the phone before KDE login and starts other user default.target units too.
-      users.users.${config.dotnix.host.userName}.linger = true;
+      users.users.${personalLogin}.linger = true;
     };
 
-  dotnix.modules.home =
+  flake.modules.homeManager.t3code =
     {
       config,
       lib,
@@ -39,7 +39,7 @@ in
     }:
     let
       t3Pkg = (packagesFor pkgs.stdenv.hostPlatform.system).t3code-nightly;
-      shellEnvironment = import ../shell-environment.data.nix {
+      shellEnvironment = import ../shell-environment/environment.nix {
         inherit lib;
         inherit (osConfig) environment;
         inherit (osConfig.security) wrapperDir;
@@ -53,27 +53,7 @@ in
         enable = true;
         package = t3Pkg;
         mutableUserSettings = true;
-        userSettings = {
-          enableProviderUpdateChecks = false;
-          providerInstances = {
-            pi = {
-              driver = "pi";
-              enabled = true;
-              config = {
-                enabled = true;
-                binaryPath = "/run/current-system/sw/bin/pi";
-              };
-            };
-            codex = {
-              driver = "codex";
-              enabled = false;
-            };
-            claudeAgent = {
-              driver = "claudeAgent";
-              enabled = false;
-            };
-          };
-        };
+        userSettings.enableProviderUpdateChecks = false;
         server = {
           enable = true;
           extraArgs = [

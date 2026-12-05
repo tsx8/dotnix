@@ -1,17 +1,13 @@
 {
   imports = [
+    ./ai
     ./campus
     ./connectivity
     ./desktop
     ./gaming
     ./storage
     ./terminal
-    ./agents/default.nix
     ./agents/pi/default.nix
-    ./agents/t3code/default.nix
-    ./agents/tools/deepseek-search.nix
-    ./agents/tools/obelisk.nix
-    ./agents/tools/rea/default.nix
     ./maintenance/assembly.nix
     ./maintenance/development
     ./maintenance/mcp.nix
