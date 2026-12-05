@@ -1,7 +1,5 @@
 { inputs, ... }:
 {
-  imports = [ ./nix-mcp.nix ];
-
   flake.modules = {
     agent.pi = ./agent.nix;
     homeManager.pi = ./home.nix;
