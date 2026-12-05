@@ -48,10 +48,12 @@ let
       jqOperation = ''
         ($dynamic * $static)
         | .mcpServers |= with_entries(
-          if $static.mcpServers[.key].toolExposure? != null
-          then .value.toolExposure = $static.mcpServers[.key].toolExposure
-          else .
-          end
+          $static.mcpServers[.key] as $server
+          | if $server == null then .
+            elif (.value | has("url") or has("headers") or has("auth") or has("oauth") or (has("type") and .type != "stdio"))
+            then error("Pi MCP server '\(.key)' has transport settings incompatible with declared stdio")
+            else .value.toolExposure = $server.toolExposure
+            end
         )
       '';
     }
