@@ -100,7 +100,11 @@ let
       jqOperation = ''
         ($dynamic * $static)
         | .compaction.modelOverrides |= with_entries(select($static.compaction.modelOverrides[.key] != null))
-      '';
+      ''
+      + lib.optionalString (
+        agent.modelSelection.default == null
+      ) "| del(.defaultProvider, .defaultModel)\n"
+      + lib.optionalString (selected == [ ]) "| del(.enabledModels)\n";
     }
     {
       name = "mcp.json";
