@@ -6,19 +6,12 @@
 }:
 { config, pkgs, ... }:
 let
-  inherit (modules) agent nixos;
-  piFiles =
-    (import ../../lib/agent/eval.nix {
-      inherit pkgs;
-      specialArgs.deepseekKeyFile = config.sops.secrets.deepseek-search.path;
-      modules = [
-        agent.pi
-        agent.piMcpDeepseekSearch
-        agent.piMcpDotnix
-        agent.piMcpNixos
-        agent.piMcpRea
-      ];
-    }).config.agent.build;
+  inherit (modules) nixos;
+  agent = import ../../lib/agent/eval.nix {
+    inherit pkgs;
+    modules = [ (import ./agent.nix modules.agent) ];
+    specialArgs.deepseekKeyFile = config.sops.secrets.deepseek-search.path;
+  };
 in
 {
   # Import order is observable in the merged environment.systemPackages list.
@@ -66,7 +59,10 @@ in
     useUserPackages = false;
     users.${login} = {
       imports = [ (import ./home.nix modules.homeManager) ];
-      _module.args = { inherit piFiles; };
+      _module.args = {
+        inherit agent;
+        piFiles = agent.agent.build;
+      };
     };
   };
 }

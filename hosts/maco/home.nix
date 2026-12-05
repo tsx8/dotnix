@@ -1,5 +1,10 @@
 homeManager:
-{ config, lib, ... }:
+{
+  agent,
+  config,
+  lib,
+  ...
+}:
 {
   imports = [
     homeManager.terminalSession
@@ -8,10 +13,8 @@ homeManager:
     homeManager.kitty
     homeManager.git
     homeManager.desktopMimeApps
-    homeManager.rea
     homeManager.t3code
     homeManager.pi
-    homeManager.obelisk
   ];
 
   programs.t3code.userSettings.providerInstances = {
@@ -33,6 +36,9 @@ homeManager:
     };
   };
 
+  home.file = lib.mapAttrs' (
+    name: skill: lib.nameValuePair ".agents/skills/${name}" { inherit (skill) source; }
+  ) agent.skills;
   home.stateVersion = "26.05";
   home.packages = lib.mkForce [ config.home.sessionVariablesPackage ];
   # With no user packages there are no man pages for mandb to index.

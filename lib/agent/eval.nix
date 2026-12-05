@@ -13,10 +13,14 @@ let
     ]
     ++ modules;
   };
+  capabilities = removeAttrs evaluated.config [ "assertions" ];
+  facts = {
+    skillPaths = builtins.mapAttrs (_: skill: toString skill.source) capabilities.skills;
+  };
   failed = builtins.filter (item: !item.assertion) evaluated.config.assertions;
 in
 if failed == [ ] then
-  { inherit (evaluated) config; }
+  builtins.deepSeq facts capabilities
 else
   throw (
     "Failed Agent assertions:\n" + pkgs.lib.concatMapStringsSep "\n" (item: "- ${item.message}") failed

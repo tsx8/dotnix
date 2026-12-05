@@ -9,10 +9,10 @@
         ];
       };
 
-    homeManager.obelisk =
+    agent.obeliskSkill =
       { pkgs, ... }:
       {
-        home.file.".agents/skills/obelisk".source = "${
+        skills.obelisk.source = "${
           inputs.obelisk.packages.${pkgs.stdenv.hostPlatform.system}.skill
         }/share/skills/obelisk/obelisk";
       };

@@ -12,7 +12,7 @@ in
       environment.systemPackages = [ (packageFor pkgs) ];
     };
 
-    homeManager.rea =
+    agent.reaSkill =
       { pkgs, ... }:
       let
         rea = packageFor pkgs;
@@ -70,7 +70,7 @@ in
         '';
       in
       {
-        home.file.".agents/skills/reverse-engineering".source = skill;
+        skills.reverse-engineering.source = skill;
       };
 
     agent.piMcpRea =
