@@ -6,7 +6,7 @@
 
 ## 1. 生成硬件报告
 
-在目标机上生成报告会更新工作树中的 [host/facter.json](host/facter.json)。以下脚本均从仓库根目录运行。
+在目标机上生成报告会更新工作树中的 [facter.json](facter.json)。以下脚本均从仓库根目录运行。
 
 ```bash
 git clone https://github.com/tsx8/dotnix.git
@@ -21,7 +21,7 @@ lsblk -o NAME,PATH,SIZE,MODEL,SERIAL,MOUNTPOINTS
 ls -l /dev/disk/by-id/
 ```
 
-把实物磁盘与[磁盘布局](storage/layout.data.nix)中的 by-id 对上。`disk.system` 必需。长期单盘使用时移除整个 `disk.data`，这样不生成数据盘挂载、用户链接或跨盘备份。数据盘只是暂时不在场则保留声明，不把数据改存到系统盘。
+把实物磁盘与[磁盘布局](../../modules/machine/storage/layout.data.nix)中的 by-id 对上。`disk.system` 必需。长期单盘使用时移除整个 `disk.data`，这样不生成数据盘挂载、用户链接或跨盘备份。数据盘只是暂时不在场则保留声明，不把数据改存到系统盘。
 
 **下一条命令会清空整个系统盘。** 核对型号、序列号和完整 by-id，确认目标获批后再运行。它把系统挂到 `/mnt`，不要求数据盘在场，不改写布局文件。
 
@@ -69,7 +69,7 @@ sudo mkdir -- /mnt/home/tsxb/dotnix &&
 
 用原有密码登录 `tsxb`。在目标机的 `~/dotnix` 运行 `git status --short`，核对硬件报告、磁盘布局和 SOPS 接收者变更，再按[仓库开发与验证](../../docs/development.md)检查并保存修改。没有新配置时无需再次激活。
 
-接入校园网时，[T3 配对服务](../agents/t3code/default.nix)在校园网一侧也可达，并非只对热点开放：[maco 未启用宿主防火墙](network/default.nix)。
+接入校园网时，[T3 配对服务](../../modules/agents/t3code/default.nix)在校园网一侧也可达，并非只对热点开放：[maco 未启用宿主防火墙](../../modules/machine/network/default.nix)。
 
 ## 跨盘备份
 

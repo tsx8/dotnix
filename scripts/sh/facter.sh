@@ -4,11 +4,9 @@ set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 
-report="$repo_root/modules/machine/host/facter.json"
-
 cd "$repo_root"
-
-tmp="$(mktemp "$repo_root/modules/machine/host/.facter.json.XXXXXX")"
+report="hosts/maco/facter.json"
+tmp="$(mktemp "${report%/*}/.facter.json.XXXXXX")"
 
 cleanup() {
   rm -f "$tmp"
@@ -28,6 +26,6 @@ mv "$tmp" "$report"
 trap - EXIT
 
 echo "Hardware report written to:"
-echo "  $report"
+echo "  $repo_root/$report"
 echo
-git diff --stat -- modules/machine/host/facter.json
+git diff --stat -- "$report"

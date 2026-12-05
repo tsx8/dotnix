@@ -1,6 +1,8 @@
 # 仓库开发与验证
 
-[flake.nix](../flake.nix) 扫描 `modules/`。同一功能的 NixOS 与 Home Manager 配置放在一起，由[装配模块](../modules/maintenance/assembly.nix)接入 maco。`*.data.nix` 由使用方显式导入；`packages/` 里的构建配方按平台发布，不参与模块扫描。[DMIT](../hosts/dmit/README.md) 是显式引入的独立主机入口，不继承 maco 的磁盘、账户或桌面配置。
+[根 flake](../flake.nix) 显式导入[功能入口](../modules/default.nix)和两台主机。新增能力时，在所属功能登记 `flake.modules.<class>.<name>`，再在需要它的目标选用：maco 的 [System 装配](../hosts/maco/configuration.nix)和 [Home 装配](../hosts/maco/home.nix)分别列出选择。未迁移的功能仍经原有聚合选项接入。[DMIT 入口](../hosts/dmit/default.nix)只生成 Debian 服务归档。
+
+配方、脚本和数据与功能就近维护。模块在 `imports` 中显式列出，数据由消费者显式 `import`，不递归扫描目录。
 
 ## 项目环境
 

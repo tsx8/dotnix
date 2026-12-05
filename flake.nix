@@ -6,7 +6,6 @@
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
-    import-tree.url = "github:denful/import-tree";
 
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -76,8 +75,18 @@
     inputs:
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
-        (inputs.import-tree.filter (path: !inputs.nixpkgs.lib.hasSuffix ".data.nix" path) ./modules)
+        inputs.flake-parts.flakeModules.modules
+        ./modules
+        ./hosts/maco
         ./hosts/dmit
       ];
+
+      systems = [ "x86_64-linux" ];
+      perSystem = { system, ... }: {
+        _module.args.pkgs = import inputs.nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
+      };
     };
 }

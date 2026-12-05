@@ -1,12 +1,13 @@
 .gitattributes	342783d3bd3f41bb
 flake.nix	cc05d2890a82beaa
+hosts/maco/configuration.nix	8c3edf9bafd3eb67
 modules/agents/bash-env.sh	593af9881fcf5f75	e7e980ec53d5c56a
 modules/agents/default.nix	92649038574618f8
 modules/agents/pi/default.nix	210bc5b1493c3abc	53ba77ce10d63c99	dd0071fc29bce17b	e61c7d8e2252afbc
 modules/agents/t3code/default.nix	f1c9ce15bcd01c5d	71253a4d3b90f68b	eba2eef475960db3	86fa4ec76620104e	8a7ea60b805105ab
 modules/agents/tools/rea/default.nix	4366d99fd605f159	a4a45f53e7611702
-modules/machine/host/default.nix	2bb30deffd55aded	2e0330433897023f	3a9a306cb0b2c3c9
-modules/machine/identity/default.nix	2e1fc2374f50e133	4ec7de1e127d88b2
+hosts/maco/base.nix	2bb30deffd55aded	2e0330433897023f	3a9a306cb0b2c3c9
+hosts/maco/identity.nix	2e1fc2374f50e133	4ec7de1e127d88b2
 modules/machine/network/default.nix	7d8815a63a2e33a2	2f42ae405d4f2e2c
 modules/machine/network/uplink.nix	d28bb94e54214fef
 modules/machine/storage/backup.py	15e8b2bb0d1426b7	4102c95e3289642f	e9492e68e1551f39
