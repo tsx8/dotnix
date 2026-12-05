@@ -2,17 +2,14 @@
   config,
   lib,
   pkgs,
-  piModels,
-  piDeclaredSettings,
+  piFiles,
   ...
 }:
 let
-  json = pkgs.formats.json { };
-  declaredMcp = json.generate "pi-declared-mcp.json" { inherit (config.dotnix.pi) mcpServers; };
   managedConfigs = [
     {
       name = "settings.json";
-      static = piDeclaredSettings;
+      static = piFiles.piDeclaredSettings;
       jqOperation = ''
         ($dynamic * $static)
         | .compaction.modelOverrides |= with_entries(select($static.compaction.modelOverrides[.key] != null))
@@ -20,7 +17,7 @@ let
     }
     {
       name = "mcp.json";
-      static = declaredMcp;
+      static = piFiles.piDeclaredMcp;
       jqOperation = ''
         ($dynamic * $static)
         | .mcpServers |= with_entries(
@@ -34,15 +31,9 @@ let
   ];
 in
 {
-  options.dotnix.pi.mcpServers = lib.mkOption {
-    type = lib.types.attrsOf (lib.types.attrsOf json.type);
-    default = { };
-    description = "MCP servers declared for Pi's mutable mcp.json.";
-  };
-
-  config.home = {
+  home = {
     file = {
-      ".pi/agent/models.json".source = piModels;
+      ".pi/agent/models.json".source = piFiles.piModels;
       ".pi/agent/APPEND_SYSTEM.md".source = ./APPEND_SYSTEM.md;
     };
 

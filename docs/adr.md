@@ -6,7 +6,7 @@
 
 ## Agent 产物与写入分开
 
-[Agent 求值器](../lib/agent/eval.nix)使用自己的模块类别，检查必要断言后只返回 `config`，从 `config.agent.build` 取具名产物。组合有变就用新的模块列表重新求值，不暴露未经检查的扩展结果；求值不要求先有 NixOS、Home 或某个客户端。客户端保留原生选项。maco [选取 Pi 的产物](../hosts/maco/home.nix)交给 Home，而不是让求值器写入个人目录；T3 继续按普通应用交付，由 maco 明确指定使用哪个 Agent，不引入统一发布器。
+[Agent 求值器](../lib/agent/eval.nix)使用自己的模块类别，检查必要断言后只返回 `config`，从 `config.agent.build` 取具名产物。组合有变就用新的模块列表重新求值，不暴露未经检查的扩展结果；求值不要求先有 NixOS、Home 或某个客户端。[Pi](../modules/ai/pi/agent.nix) 定义原生配置并生成 `settings.json`、`models.json`、`mcp.json` 的声明；每个工具在自己的功能中贡献 `programs.pi.mcpServers`。[maco](../hosts/maco/configuration.nix) 选择适配，只向 DeepSeek 传入运行时凭据的路径。[Home](../modules/ai/pi/home.nix) 链接只读的模型文件，合并另两份可写文件，不参与服务器声明。多客户端共用的 skills 仍由 Home 交付。T3 按普通应用交付，由 maco 指定使用哪个 Agent，不引入统一发布器。
 
 ## 同仓管理，不等于整机接管
 

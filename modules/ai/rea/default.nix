@@ -73,10 +73,10 @@ in
         home.file.".agents/skills/reverse-engineering".source = skill;
       };
 
-    homeManager.piMcpRea =
+    agent.piMcpRea =
       { lib, pkgs, ... }:
       {
-        dotnix.pi.mcpServers.rea = {
+        programs.pi.mcpServers.rea = {
           command = lib.getExe (packageFor pkgs);
           args = [ "mcp" ];
           description = "Reverse engineering: decompile, trace features, and capture runtime evidence from binaries, packages, apps, and protocols.";

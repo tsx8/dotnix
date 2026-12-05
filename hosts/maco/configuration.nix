@@ -4,8 +4,21 @@
   login,
   modules,
 }:
+{ config, pkgs, ... }:
 let
-  inherit (modules) nixos;
+  inherit (modules) agent nixos;
+  piFiles =
+    (import ../../lib/agent/eval.nix {
+      inherit pkgs;
+      specialArgs.deepseekKeyFile = config.sops.secrets.deepseek-search.path;
+      modules = [
+        agent.pi
+        agent.piMcpDeepseekSearch
+        agent.piMcpDotnix
+        agent.piMcpNixos
+        agent.piMcpRea
+      ];
+    }).config.agent.build;
 in
 {
   # Import order is observable in the merged environment.systemPackages list.
@@ -56,6 +69,9 @@ in
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = false;
-    users.${login} = import ./home.nix modules;
+    users.${login} = {
+      imports = [ (import ./home.nix modules.homeManager) ];
+      _module.args = { inherit piFiles; };
+    };
   };
 }

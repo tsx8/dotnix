@@ -28,11 +28,11 @@ in
       };
     };
 
-  flake.modules.homeManager = {
+  flake.modules.agent = {
     piMcpDotnix =
       { pkgs, ... }:
       {
-        dotnix.pi.mcpServers.mcp-dotnix = server pkgs "mcp-dotnix" // {
+        programs.pi.mcpServers.mcp-dotnix = server pkgs "mcp-dotnix" // {
           description = "Read-only local NixOS diagnostics.";
           exposure = "hidden";
           timeout = 120;
@@ -52,7 +52,7 @@ in
     piMcpNixos =
       { pkgs, ... }:
       {
-        dotnix.pi.mcpServers.mcp-nixos = server pkgs "mcp-nixos" // {
+        programs.pi.mcpServers.mcp-nixos = server pkgs "mcp-nixos" // {
           # The FastMCP banner checks PyPI during startup.
           env.FASTMCP_SHOW_SERVER_BANNER = "false";
           description = "Query Nix packages, options, documentation, and flake inputs.";
