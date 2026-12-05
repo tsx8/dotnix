@@ -6,7 +6,23 @@
 
 ## 将 Agent 能力交给 Home
 
-提供者登记 `flake.modules.agent` 模块，用 `skills.<名>.source` 提供含 `SKILL.md` 的目录。
+提供者登记 `flake.modules.agent` 模块，用 `skills.<名>.source` 提供含 `SKILL.md` 的目录，用 `mcpServers.<名>` 提供 `command`、`args` 和 `env`。`env` 字符串是非秘密字面值；`env.<变量>.file` 是运行时读取的值文件的绝对路径，不传文件内容、Nix 路径值或 shell 命令。Pi 的 MCP 超时和曝光不属于连接，修改[Pi 策略](../modules/ai/pi/mcp-policy.data.nix)。
+
+Home 模块直接接收已求值的 `agent`。例如，只把 Nix 查询交给一个使用系统 Codex 的 Home，不用修改提供者：
+
+```nix
+programs.mcp = {
+  enable = true;
+  servers = { inherit (agent.mcpServers) mcp-nixos; };
+};
+programs.codex = {
+  enable = true;
+  package = null;
+  enableMcpIntegration = true;
+};
+```
+
+这不是 maco 的默认选择。共享连接不等于共享工具曝光、权限或凭据处理策略；消费端须按需选入并检查其支持的语义。
 
 ## 项目环境
 

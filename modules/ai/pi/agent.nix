@@ -37,12 +37,6 @@ in
       description = "Ordered Pi model IDs and their usable context windows.";
     };
 
-    mcpServers = lib.mkOption {
-      type = lib.types.attrsOf (lib.types.attrsOf json.type);
-      default = { };
-      description = "Native MCP server declarations for Pi.";
-    };
-
     defaultModel = lib.mkOption {
       type = modelId;
       default = "zai-coding-cn/glm-5.3-flash";
@@ -106,8 +100,6 @@ in
         );
       }) overrides;
     };
-
-    agent.build.piDeclaredMcp = json.generate "pi-declared-mcp.json" { inherit (cfg) mcpServers; };
 
     agent.build.piDeclaredSettings = json.generate "pi-declared-settings.json" {
       showCacheMissNotices = true;

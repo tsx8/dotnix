@@ -8,7 +8,7 @@
 
 ## Agent 产物与写入分开
 
-[Agent 求值器](../lib/agent/eval.nix)使用自己的模块类别，检查断言后直接返回配置。组合有变就用新的模块列表重新求值，不暴露未经检查的扩展结果；求值不要求先有 NixOS、Home 或某个客户端。[Pi](../modules/ai/pi/agent.nix) 定义原生配置并生成 `settings.json`、`models.json`、`mcp.json` 的声明；每个工具在自己的功能中贡献 `programs.pi.mcpServers`。[maco](../hosts/maco/agent.nix) 选择技能和适配，只向 DeepSeek 传入运行时凭据的路径。[Home](../modules/ai/pi/home.nix) 链接只读的模型文件，合并另两份可写文件，不参与服务器声明。[Home](../hosts/maco/home.nix) 将共享技能逐个链接到 `.agents/skills`。T3 按普通应用交付，由 maco 指定使用哪个 Agent，不引入统一发布器。
+[Agent 求值器](../lib/agent/eval.nix)使用自己的模块类别，检查断言后直接返回配置。组合有变就用新的模块列表重新求值，不暴露未经检查的扩展结果；求值不要求先有 NixOS、Home 或某个客户端。[Pi](../modules/ai/pi/agent.nix) 生成模型和设置声明。每个工具在自己的功能中贡献产品无关的 `mcpServers`；[工具曝光策略](../modules/ai/pi/mcp-policy.data.nix) 留给 Pi。[maco](../hosts/maco/agent.nix) 选择技能和连接，只向 DeepSeek 传入运行时凭据的路径。[Home](../modules/ai/pi/home.nix) 链接只读的模型文件，从连接生成原生 `mcp.json` 声明，并合并两份可写文件。[Home](../hosts/maco/home.nix) 将共享技能逐个链接到 `.agents/skills`。T3 按普通应用交付，由 maco 指定使用哪个 Agent，不引入统一发布器。
 
 ## 同仓管理，不等于整机接管
 
@@ -20,7 +20,7 @@ maco 的磁盘、引导和系统由 dotnix 管理；DMIT 只需要维护已有�
 
 ## 应用要写回的设置按字段管理
 
-Pi、T3 和 Zed 都会写回设置。整份文件链接到 Nix store 会阻止写入，只在首次复制又会让后续声明失效。因此 Home Manager 在激活时合并受管字段，其余设置留给应用。可写不等于放弃管理：例如 [Pi 的 `enabledModels`](../modules/ai/pi/agent.nix) 仍由仓库声明。取消选择某个 Pi MCP 适配只会停止声明；原有服务器条目不会自动删除，其中的旧 store 路径可能在垃圾回收后失效。回滚系统代也不会还原用户文件以前的内容。
+Pi、T3 和 Zed 都会写回设置。整份文件链接到 Nix store 会阻止写入，只在首次复制又会让后续声明失效。因此 Home Manager 在激活时合并受管字段，其余设置留给应用。可写不等于放弃管理：例如 [Pi 的 `enabledModels`](../modules/ai/pi/agent.nix) 仍由仓库声明。取消选择某个 MCP 连接只会停止声明；原有服务器条目不会自动删除，其中的旧 store 路径可能在垃圾回收后失效。回滚系统代也不会还原用户文件以前的内容。
 
 ## 包更新与构建、运行验证分开
 

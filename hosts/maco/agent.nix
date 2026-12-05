@@ -1,11 +1,11 @@
 capabilities: {
   imports = with capabilities; [
     pi
-    piMcpDeepseekSearch
-    piMcpDotnix
-    piMcpNixos
-    piMcpRea
+    localDiagnostics
+    nixLookup
     obeliskSkill
     reaSkill
+    reaMcp
+    webSearch
   ];
 }

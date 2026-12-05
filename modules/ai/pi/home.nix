@@ -1,4 +1,5 @@
 {
+  agent,
   config,
   lib,
   pkgs,
@@ -6,6 +7,32 @@
   ...
 }:
 let
+  json = pkgs.formats.json { };
+  policies = import ./mcp-policy.data.nix;
+  namespaces = map (lib.replaceStrings [ "-" ] [ "_" ]) (builtins.attrNames agent.mcpServers);
+  # Pi expands $NAME and executes a leading !; $$ and $! encode literal characters.
+  encodeEnv =
+    _: value:
+    if builtins.isString value then
+      lib.replaceStrings [ "$" "!" ] [ "$$" "$!" ] value
+    else
+      "!${pkgs.coreutils}/bin/cat ${lib.escapeShellArg value.file}";
+  servers = lib.mapAttrs (
+    name: server:
+    if builtins.match "[a-zA-Z0-9_-]+" name == null then
+      throw "Invalid Pi MCP server name '${name}'."
+    else if lib.any (s: s == "~" || lib.hasPrefix "~/" s) ([ server.command ] ++ server.args) then
+      throw "Pi would expand a literal home-relative command or argument on MCP server '${name}'."
+    else
+      {
+        inherit (server) command args;
+        exposure = "hidden";
+      }
+      // lib.optionalAttrs (server.env != { }) { env = lib.mapAttrs encodeEnv server.env; }
+      // (policies.${name}
+        or (throw "Pi needs an explicit tool exposure policy for MCP server '${name}'.")
+      )
+  ) agent.mcpServers;
   managedConfigs = [
     {
       name = "settings.json";
@@ -17,7 +44,7 @@ let
     }
     {
       name = "mcp.json";
-      static = piFiles.piDeclaredMcp;
+      static = json.generate "pi-declared-mcp.json" { mcpServers = servers; };
       jqOperation = ''
         ($dynamic * $static)
         | .mcpServers |= with_entries(
@@ -31,6 +58,13 @@ let
   ];
 in
 {
+  assertions = [
+    {
+      assertion = namespaces == lib.unique namespaces;
+      message = "Pi MCP server names must remain distinct when '-' is normalized to '_'.";
+    }
+  ];
+
   home = {
     file = {
       ".pi/agent/models.json".source = piFiles.piModels;

@@ -73,16 +73,12 @@ in
         skills.reverse-engineering.source = skill;
       };
 
-    agent.piMcpRea =
+    agent.reaMcp =
       { lib, pkgs, ... }:
       {
-        programs.pi.mcpServers.rea = {
+        mcpServers.rea = {
           command = lib.getExe (packageFor pkgs);
           args = [ "mcp" ];
-          description = "Reverse engineering: decompile, trace features, and capture runtime evidence from binaries, packages, apps, and protocols.";
-          exposure = "hidden";
-          timeout = 900;
-          toolExposure."*" = "deferred";
         };
       };
   };

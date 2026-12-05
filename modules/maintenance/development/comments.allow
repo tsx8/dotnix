@@ -5,8 +5,8 @@ hosts/maco/home.nix	c8deb19dd36d11a4
 modules/ai/shell-environment/bash-env.sh	593af9881fcf5f75	e7e980ec53d5c56a
 modules/ai/shell-environment/default.nix	92649038574618f8
 modules/ai/pi/agent.nix	210bc5b1493c3abc	e61c7d8e2252afbc
+modules/ai/pi/home.nix	dca9e78fafb7b9b3
 modules/maintenance/mcp.nix	53ba77ce10d63c99
-modules/ai/deepseek-search/default.nix	dd0071fc29bce17b
 modules/ai/t3code/default.nix	f1c9ce15bcd01c5d	71253a4d3b90f68b	eba2eef475960db3	86fa4ec76620104e	8a7ea60b805105ab
 modules/ai/rea/default.nix	4366d99fd605f159	a4a45f53e7611702
 hosts/maco/base.nix	2bb30deffd55aded	2e0330433897023f	3a9a306cb0b2c3c9
