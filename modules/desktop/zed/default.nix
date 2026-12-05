@@ -1,7 +1,6 @@
-{ lib, ... }:
 {
-  dotnix.modules.nixos =
-    { pkgs, ... }:
+  flake.modules.nixos.zed =
+    { lib, pkgs, ... }:
     {
       environment.systemPackages = [
         pkgs.zed-editor
@@ -9,7 +8,7 @@
       ];
     };
 
-  dotnix.modules.home = {
+  flake.modules.homeManager.zed = {
     programs.zed-editor = {
       enable = true;
       package = null;

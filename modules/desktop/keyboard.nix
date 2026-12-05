@@ -1,5 +1,5 @@
 {
-  dotnix.modules.nixos =
+  flake.modules.nixos.desktopKeyboard =
     { pkgs, ... }:
     {
       services.kanata = {

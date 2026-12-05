@@ -1,12 +1,12 @@
 {
-  dotnix.modules.nixos =
+  flake.modules.nixos.kitty =
     { pkgs, ... }:
     {
       # Kitty reports Pi's modified keys without terminal-specific bindings.
       environment.systemPackages = [ pkgs.kitty ];
     };
 
-  dotnix.modules.home = {
+  flake.modules.homeManager.kitty = {
     xdg.configFile."kitty/kitty.conf".text = ''
       linux_display_server wayland
       font_size 12

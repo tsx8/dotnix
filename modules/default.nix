@@ -2,7 +2,10 @@
   imports = [
     ./campus
     ./connectivity
+    ./desktop
+    ./gaming
     ./storage
+    ./terminal
     ./agents/default.nix
     ./agents/pi/default.nix
     ./agents/t3code/default.nix
@@ -10,23 +13,6 @@
     ./agents/tools/obelisk.nix
     ./agents/tools/rea/default.nix
     ./maintenance/assembly.nix
-    ./personal/applications/chrome/default.nix
-    ./personal/applications/feishu.nix
-    ./personal/applications/git.nix
-    ./personal/applications/kitty.nix
-    ./personal/applications/neovim.nix
-    ./personal/applications/piliplus.nix
-    ./personal/applications/qqmusic.nix
-    ./personal/applications/simple-live.nix
-    ./personal/applications/wechat.nix
-    ./personal/applications/wemeet.nix
-    ./personal/applications/zed/default.nix
-    ./personal/desktop/input-method/default.nix
-    ./personal/desktop/keyboard.nix
-    ./personal/desktop/session.nix
-    ./personal/games/steam.nix
-    ./personal/games/zerotier/default.nix
-    ./personal/terminal/default.nix
     ./maintenance/development
     ./maintenance/mcp.nix
   ];

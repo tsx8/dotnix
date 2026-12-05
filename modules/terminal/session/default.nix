@@ -1,16 +1,12 @@
-{ config, ... }:
-let
-  userName = config.dotnix.host.userName;
-in
 {
-  dotnix.modules.nixos = { pkgs, ... }: {
+  flake.modules.nixos.terminalSession = { personalLogin, pkgs, ... }: {
     programs.fish.enable = true;
     programs.direnv = {
       enable = true;
       nix-direnv.enable = true;
     };
 
-    users.users.${userName}.shell = pkgs.fish;
+    users.users.${personalLogin}.shell = pkgs.fish;
     # Pi needs wl-copy in Wayland sessions.
     environment.systemPackages = with pkgs; [
       curl
@@ -22,7 +18,7 @@ in
       wl-clipboard
     ];
   };
-  dotnix.modules.home = {
+  flake.modules.homeManager.terminalSession = {
     programs.fish = {
       enable = true;
     };

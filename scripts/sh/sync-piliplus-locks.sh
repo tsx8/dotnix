@@ -9,7 +9,7 @@ fi
 # shellcheck source=lib.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
 cd -P -- "$repo_root"
-pkg_dir="$PWD/packages/piliplus"
+pkg_dir="$PWD/modules/desktop/piliplus"
 cd -P -- "$pkg_dir"
 
 check_files() {

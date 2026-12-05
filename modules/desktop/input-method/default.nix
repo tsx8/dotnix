@@ -1,5 +1,5 @@
 { inputs, ... }: {
-  dotnix.modules.nixos =
+  flake.modules.nixos.rimeInputMethod =
     { config, pkgs, ... }:
     let
       fcitx5Rime = pkgs.fcitx5-rime.overrideAttrs (old: {
@@ -83,7 +83,7 @@
         InputMethod=${config.i18n.inputMethod.package}/share/applications/fcitx5-wayland-launcher.desktop
       '';
     };
-  dotnix.modules.home =
+  flake.modules.homeManager.rimeInputMethod =
     {
       config,
       lib,

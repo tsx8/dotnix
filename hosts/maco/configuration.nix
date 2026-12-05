@@ -11,6 +11,23 @@ in
 {
   # Import order is observable in the merged environment.systemPackages list.
   imports = [
+    nixos.terminalSession
+    nixos.gamingZeroTier
+    nixos.steam
+    nixos.plasmaSession
+    nixos.desktopKeyboard
+    nixos.rimeInputMethod
+    nixos.zed
+    nixos.wemeet
+    nixos.wechat
+    nixos.simpleLive
+    nixos.qqmusic
+    nixos.piliplus
+    nixos.neovim
+    nixos.kitty
+    nixos.git
+    nixos.feishu
+    nixos.chrome
     legacy.nixos
     inputs.home-manager.nixosModules.home-manager
     nixos.macoDmitWireGuard

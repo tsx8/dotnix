@@ -1,11 +1,11 @@
 {
-  dotnix.modules.nixos = { pkgs, ... }: {
+  flake.modules.nixos.git = { pkgs, ... }: {
     environment.systemPackages = with pkgs; [
       git
       gh
     ];
   };
-  dotnix.modules.home = {
+  flake.modules.homeManager.git = {
     programs.git = {
       enable = true;
       package = null;

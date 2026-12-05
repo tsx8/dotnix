@@ -1,10 +1,11 @@
-{ config, ... }:
-let
-  userName = config.dotnix.host.userName;
-in
 {
-  dotnix.modules.nixos =
-    { lib, pkgs, ... }:
+  flake.modules.nixos.gamingZeroTier =
+    {
+      lib,
+      personalLogin,
+      pkgs,
+      ...
+    }:
     let
       # Stop the unit, not the daemon: Restart=always would relaunch a daemon that exits.
       zerotier-control = pkgs.writeShellApplication {
@@ -89,7 +90,7 @@ in
           if (action.lookup("unit") !== "zerotierone.service") return;
           const verb = action.lookup("verb");
           if (verb !== "start" && verb !== "stop") return;
-          if (subject.user !== ${builtins.toJSON userName} || !subject.local || !subject.active) return;
+          if (subject.user !== ${builtins.toJSON personalLogin} || !subject.local || !subject.active) return;
           return polkit.Result.YES;
         });
       '';

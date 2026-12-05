@@ -1,5 +1,5 @@
 {
-  dotnix.modules.nixos = { pkgs, ... }: {
+  flake.modules.nixos.plasmaSession = { pkgs, ... }: {
     # Old Electron needs static fonts; a global override would invalidate cached KDE dependencies.
     fonts.packages = with pkgs; [
       (noto-fonts-cjk-sans.override { static = true; })
