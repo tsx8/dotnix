@@ -15,7 +15,12 @@ let
   };
   capabilities = removeAttrs evaluated.config [ "assertions" ];
   facts = {
-    inherit (capabilities) mcpServers;
+    inherit (capabilities)
+      mcpServers
+      models
+      providers
+      modelSelection
+      ;
     skillPaths = builtins.mapAttrs (_: skill: toString skill.source) capabilities.skills;
   };
   failed = builtins.filter (item: !item.assertion) evaluated.config.assertions;

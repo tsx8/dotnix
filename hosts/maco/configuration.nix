@@ -59,10 +59,7 @@ in
     useUserPackages = false;
     users.${login} = {
       imports = [ (import ./home.nix modules.homeManager) ];
-      _module.args = {
-        inherit agent;
-        piFiles = agent.agent.build;
-      };
+      _module.args = { inherit agent; };
     };
   };
 }

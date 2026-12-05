@@ -1,7 +1,6 @@
 { inputs, ... }:
 {
   flake.modules = {
-    agent.pi = ./agent.nix;
     homeManager.pi = ./home.nix;
 
     nixos.pi =

@@ -6,7 +6,7 @@
 
 ## 将 Agent 能力交给 Home
 
-提供者登记 `flake.modules.agent` 模块，用 `skills.<名>.source` 提供含 `SKILL.md` 的目录，用 `mcpServers.<名>` 提供 `command`、`args` 和 `env`。`env` 字符串是非秘密字面值；`env.<变量>.file` 是运行时读取的值文件的绝对路径，不传文件内容、Nix 路径值或 shell 命令。Pi 的 MCP 超时和曝光不属于连接，修改[Pi 策略](../modules/ai/pi/mcp-policy.data.nix)。
+提供者登记 `flake.modules.agent` 模块，用 `skills.<名>.source` 提供含 `SKILL.md` 的目录，用 `mcpServers.<名>` 提供 `command`、`args` 和 `env`。`env` 字符串是非秘密字面值；`env.<变量>.file` 是运行时读取的值文件的绝对路径，不传文件内容、Nix 路径值或 shell 命令。模型事实在[目录](../modules/ai/models.nix)，模型的去留、顺序和默认项在[主机组合](../hosts/maco/agent.nix)。Pi 的 MCP 超时和曝光不属于连接，修改[Pi 策略](../modules/ai/pi/mcp-policy.data.nix)。
 
 Home 模块直接接收已求值的 `agent`。例如，只把 Nix 查询交给一个使用系统 Codex 的 Home，不用修改提供者：
 

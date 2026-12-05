@@ -3,11 +3,71 @@
   config,
   lib,
   pkgs,
-  piFiles,
   ...
 }:
 let
+  cfg = config.programs.pi-coding-agent;
   json = pkgs.formats.json { };
+  nativeId = m: "${m.provider}/${m.id}";
+  # Compare against the bundled Pi catalog, not the desired window; recheck these values on a Pi update.
+  catalogWindows = {
+    deepseek.deepseek-flash = 1000000;
+    google.gemini-4-hydrogen = 1048576;
+    google.gemini-4-neon = 1048576;
+    openai."gpt-6.2-astra" = 272000;
+    openai."gpt-6.2-sol" = 272000;
+    zai-coding-cn."glm-5.3-flash" = 1000000;
+    zai-coding-cn."glm-5.4" = 1000000;
+  };
+  select =
+    key:
+    let
+      m = agent.models.${key};
+      access = agent.providers.${m.provider};
+    in
+    if
+      !(builtins.hasAttr m.provider catalogWindows) || access.protocol != null || access.baseUrl != null
+    then
+      throw "Pi has no binding for the requested access to provider '${m.provider}'."
+    else if !(builtins.hasAttr m.id catalogWindows.${m.provider}) then
+      throw "Pi has no exact catalog binding for '${nativeId m}'; enabledModels also accepts fuzzy matches and patterns."
+    else
+      m;
+  selected = map select agent.modelSelection.models;
+  default = select agent.modelSelection.default;
+  overrides = lib.groupBy (m: m.provider) (
+    builtins.filter (m: catalogWindows.${m.provider}.${m.id} != m.contextWindow) selected
+  );
+  # Compact at about contextWindow/e used tokens; reserve the rest of the model window.
+  reserve = window: builtins.ceil (window * 0.63212055882855767);
+  settings = {
+    showCacheMissNotices = true;
+    collapseChangelog = true;
+    enableInstallTelemetry = false;
+    quietStartup = "header";
+    defaultProjectTrust = "always";
+    defaultTools = [
+      "+codemode"
+      "+grep"
+      "+find"
+    ];
+    compaction.modelOverrides = builtins.listToAttrs (
+      map (
+        m:
+        lib.nameValuePair (nativeId m) {
+          reserveTokens = reserve m.contextWindow;
+        }
+      ) selected
+    );
+  }
+  // lib.optionalAttrs (selected != [ ]) {
+    enabledModels = map nativeId selected;
+  }
+  // lib.optionalAttrs (agent.modelSelection.default != null) {
+    defaultProvider = default.provider;
+    defaultModel = default.id;
+  };
+
   policies = import ./mcp-policy.data.nix;
   namespaces = map (lib.replaceStrings [ "-" ] [ "_" ]) (builtins.attrNames agent.mcpServers);
   # Pi expands $NAME and executes a leading !; $$ and $! encode literal characters.
@@ -36,7 +96,7 @@ let
   managedConfigs = [
     {
       name = "settings.json";
-      static = piFiles.piDeclaredSettings;
+      static = json.generate "pi-declared-settings.json" settings;
       jqOperation = ''
         ($dynamic * $static)
         | .compaction.modelOverrides |= with_entries(select($static.compaction.modelOverrides[.key] != null))
@@ -65,26 +125,34 @@ in
       assertion = namespaces == lib.unique namespaces;
       message = "Pi MCP server names must remain distinct when '-' is normalized to '_'.";
     }
+    {
+      assertion = cfg.settings == { };
+      message = "dotnix manages Pi settings.json with its field merger; programs.pi-coding-agent.settings would add a second writer.";
+    }
   ];
 
-  home = {
-    file = {
-      ".pi/agent/models.json".source = piFiles.piModels;
-      ".pi/agent/APPEND_SYSTEM.md".source = ./APPEND_SYSTEM.md;
-    };
-
-    activation.piSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
-      lib.concatMapStrings (cfg: ''
-        ${lib.hm.generators.mkImpureConfigMerger {
-          inherit pkgs;
-          format = "json";
-          empty = "{}";
-          inherit (cfg) jqOperation;
-          path = "${config.home.homeDirectory}/.pi/agent/${cfg.name}";
-          staticSettings = cfg.static;
-          mode = "600";
-        }}
-      '') managedConfigs
-    );
+  programs.pi-coding-agent = {
+    enable = true;
+    package = null;
+    appendSystem = ./APPEND_SYSTEM.md;
+    models.providers = lib.mapAttrs (_: entries: {
+      modelOverrides = builtins.listToAttrs (
+        map (m: lib.nameValuePair m.id { inherit (m) contextWindow; }) entries
+      );
+    }) overrides;
   };
+
+  home.activation.piSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+    lib.concatMapStrings (entry: ''
+      ${lib.hm.generators.mkImpureConfigMerger {
+        inherit pkgs;
+        format = "json";
+        empty = "{}";
+        inherit (entry) jqOperation;
+        path = "${cfg.configDir}/${entry.name}";
+        staticSettings = entry.static;
+        mode = "600";
+      }}
+    '') managedConfigs
+  );
 }

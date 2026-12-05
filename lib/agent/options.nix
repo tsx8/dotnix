@@ -16,15 +16,14 @@ let
     types.addCheck fileReference (v: builtins.isAttrs v && v ? file)
   );
   named = pattern: attrs: lib.all (n: builtins.match pattern n != null) (builtins.attrNames attrs);
+  ids = lib.mapAttrsToList (_: m: [
+    m.provider
+    m.id
+  ]) config.models;
+  selection = config.modelSelection;
 in
 {
   options = {
-    agent.build = lib.mkOption {
-      type = lib.types.attrsOf lib.types.package;
-      default = { };
-      description = "Build products of the selected Agent modules.";
-    };
-
     skills = mkOption {
       type = types.attrsOf (
         types.submodule {
@@ -57,6 +56,55 @@ in
       description = "Selected stdio connections; env values are non-secret literals or runtime file references.";
     };
 
+    providers = mkOption {
+      type = types.attrsOf (
+        types.submodule {
+          options = {
+            protocol = mkOption {
+              type = types.nullOr types.nonEmptyStr;
+              default = null;
+            };
+            baseUrl = mkOption {
+              type = types.nullOr types.nonEmptyStr;
+              default = null;
+            };
+          };
+        }
+      );
+      default = { };
+      description = "Provider identities and required access constraints; unspecified access is supplied by the consumer.";
+    };
+
+    models = mkOption {
+      type = types.attrsOf (
+        types.submodule (
+          { name, ... }: {
+            options = {
+              provider = mkOption { type = types.nonEmptyStr; };
+              id = mkOption {
+                type = types.nonEmptyStr;
+                default = name;
+              };
+              contextWindow = mkOption { type = types.ints.positive; };
+            };
+          }
+        )
+      );
+      default = { };
+      description = "Catalog of model identities and usable context windows, independent of selection.";
+    };
+
+    modelSelection = {
+      models = mkOption {
+        type = types.listOf types.nonEmptyStr;
+        default = [ ];
+      };
+      default = mkOption {
+        type = types.nullOr types.nonEmptyStr;
+        default = null;
+      };
+    };
+
     assertions = mkOption {
       type = types.listOf (
         types.submodule {
@@ -71,16 +119,35 @@ in
     };
   };
 
-  config.assertions = [
-    {
-      assertion =
-        named "[a-z0-9]+(-[a-z0-9]+)*" config.skills
-        && lib.all (n: builtins.stringLength n <= 64) (builtins.attrNames config.skills);
-      message = "Skill names must be lowercase alphanumeric words separated by hyphens (1–64 characters).";
-    }
-    {
-      assertion = named "[a-zA-Z0-9][a-zA-Z0-9._-]*" config.mcpServers;
-      message = "MCP connection names must be identifiers, not paths.";
-    }
-  ];
+  config.assertions =
+    lib.mapAttrsToList (name: m: {
+      assertion = builtins.hasAttr m.provider config.providers;
+      message = "Model ${name} references undeclared provider ${m.provider}.";
+    }) config.models
+    ++ [
+      {
+        assertion =
+          named "[a-z0-9]+(-[a-z0-9]+)*" config.skills
+          && lib.all (n: builtins.stringLength n <= 64) (builtins.attrNames config.skills);
+        message = "Skill names must be lowercase alphanumeric words separated by hyphens (1–64 characters).";
+      }
+      {
+        assertion = named "[a-zA-Z0-9][a-zA-Z0-9._-]*" config.mcpServers;
+        message = "MCP connection names must be identifiers, not paths.";
+      }
+      {
+        assertion = ids == lib.unique ids;
+        message = "Model provider/id pairs must be unique.";
+      }
+      {
+        assertion =
+          selection.models == lib.unique selection.models
+          && lib.all (n: builtins.hasAttr n config.models) selection.models;
+        message = "modelSelection.models must contain distinct catalog keys.";
+      }
+      {
+        assertion = selection.default == null || lib.elem selection.default selection.models;
+        message = "modelSelection.default must name a selected model.";
+      }
+    ];
 }

@@ -1,6 +1,7 @@
 {
   imports = [
     ./ai/deepseek-search
+    ./ai/models.nix
     ./ai/obelisk.nix
     ./ai/pi
     ./ai/rea
