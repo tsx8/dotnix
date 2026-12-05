@@ -28,8 +28,8 @@ packages/piliplus/package.nix	30af79415e173150	6faf1197a0c106bb	f187a626f6470f70
 packages/rea/package.nix	e9d607f8199da84d	7d5bb74d9765671b
 packages/simple-live-app/package.nix	e177c88da6895a8c
 packages/t3code-nightly/package.nix	6e4d85e4b70a0c7c	691c2e1616fc4452
-packages/update.list	ce8fda468ef23a40
+scripts/package-updates.list	1b51dde0ced8ae86
 scripts/just/repo.just	f1434e4a54dd36b1
 scripts/sh/disk.sh	b4053f694478cbca
 scripts/sh/sync-piliplus-locks.sh	8bfbfab3f4a68d37	a19fb3d7d4f7d48c	a4c67f69f705c751
-scripts/sh/update.sh	6b2a8b4f6baed7c2	7b6a0c24f3f39bf4	21750f793638e151	467308295bb102be	793c2c4b1765418c	b5ad123494728969	cdabb43b6cdb9719
+scripts/sh/update.sh	6b2a8b4f6baed7c2	eb1935f9353c3914	98075c73980d3f02	467308295bb102be	793c2c4b1765418c	b5ad123494728969	cdabb43b6cdb9719

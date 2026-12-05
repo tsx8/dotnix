@@ -1,0 +1,3 @@
+# Package, sole writable recipe (--override-filename), then whitespace-separated arguments; regexes go unquoted.
+t3code-nightly packages/t3code-nightly/release.nix --use-github-releases --github-releases-limit 100 --version=unstable --version-regex ^v([0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+)$ --subpackage resourceMonitor --subpackage hyprlandSnapShot --subpackage kdeSnapShot
+piliplus packages/piliplus/package.nix

@@ -31,7 +31,7 @@ lint 按文件核对已审阅的源码注释。删注释时清理失效指纹；
 
 - 先取得针对 **maco 宿主**的激活批准。只临时激活、不改默认启动项时用 `just os test`；要同时更改默认启动项才用 `just os switch [label]`。test 自带 lint 和 flake check，switch 不带，须已有适用于当前内容的检查结果。回滚系统代不会还原程序已合并写入的用户文件。
 - switch 的默认 label 是工作树 Git tree hash 的前 12 位，不是提交号或闭包哈希。计算时不要并行修改工作树。
-- `just repo update [输入名…]` 更新指定输入（不指定则更新全部），然后更新[登记包](../packages/update.list)、同步 PiliPlus 锁，运行 fmt、lint 和 test。`just repo pkg-update` 只做包更新、PiliPlus 锁同步和格式化。单包更新命令在副本上运行，成功后只带回 `packages/` 内的改动；整轮不是事务，失败后看输出的日志，已成功的步骤不会撤销。
+- `just repo update [输入名…]` 更新指定输入（不指定则更新全部），然后更新[登记包](../scripts/package-updates.list)、同步 PiliPlus 锁，运行 fmt、lint 和 test。`just repo pkg-update` 只做包更新、PiliPlus 锁同步和格式化。登记表为每个包指定一份可写配方。单包更新在副本运行；只有该文件的普通修改才会带回，出现新增、删除、改名或越界改动时该次不回写。PiliPlus 的两个 JSON 锁由独立步骤管理。整轮不是事务，失败后看输出的日志，已成功的步骤不会撤销。
 
 <a id="overlay-impact"></a>
 

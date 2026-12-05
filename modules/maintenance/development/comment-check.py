@@ -19,7 +19,7 @@ LANGUAGES = {
     ".nix": "nix", ".sh": "bash", ".envrc": "bash", ".py": "python",
     ".lua": "lua", ".yaml": "yaml", ".toml": "toml", ".h": "cpp", ".cpp": "cpp",
     "justfile": "bash", ".just": "bash", ".patch": "patch",
-    ".gitignore": "line", ".gitattributes": "line", "packages/update.list": "registry",
+    ".gitignore": "line", ".gitattributes": "line", "scripts/package-updates.list": "registry",
 }
 DIRECTIVE = re.compile(r"#\s*shellcheck\s+(?:(?:shell|disable|enable|source|source-path|external-sources|extended-analysis)=\S+\s*)+")
 NIX_STRING = re.compile(r"^([^\n]*)''\n(.*?)^[ \t]*''(?=[;)+,\s]|\Z)", re.M | re.S)

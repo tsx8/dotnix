@@ -16,7 +16,7 @@ lint: _source-ready
 test: _source-ready
   @nix flake check --no-update-lock-file --no-write-lock-file
 
-[doc('Update the non-flake packages registered in packages/update.list.')]
+[doc('Update the non-flake packages registered in scripts/package-updates.list.')]
 pkg-update:
   scripts/sh/update.sh pkg
 

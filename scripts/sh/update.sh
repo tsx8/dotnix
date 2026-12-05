@@ -16,7 +16,7 @@ fi
 
 # shellcheck source=lib.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib.sh"
-cd -- "$repo_root"
+cd -P -- "$repo_root"
 
 logs_dir="$(mktemp -d "${TMPDIR:-/tmp}/dotnix-update.XXXXXX")"
 keep_logs=0
@@ -152,67 +152,96 @@ render_status() {
   done
 }
 
-# Run one package update on a copy of the tracked files and bring back only what it changed under
-# packages/, so a failed update leaves the working tree as it was and a retry starts clean.
-staged_update() {
-  local stage path
-  local changed=()
-  local rc=0
-  stage="$(mktemp -d "${TMPDIR:-/tmp}/dotnix-update-stage.XXXXXX")"
-  staged_update_in "$stage" "$@" || rc=$?
-  rm -rf -- "$stage"
-  return "$rc"
+check_recipe() {
+  local file=$1
+  if [[ ! -f $file || -L $file || $(realpath -e -- "$file") != "$PWD/$file" ]]; then
+    printf 'expected a regular recipe without symlinks under %s: %q\n' "$PWD" "$file" >&2
+    return 1
+  fi
 }
 
-staged_update_in() {
-  local stage=$1
-  local log=$2
+# Snapshot the tracked working files, not HEAD, to retain local edits on each retry.
+# Disable rename detection so both ends are checked before any patch reaches the working tree.
+staged_update() (
+  local name=$1 recipe=$2
   shift 2
-  local path
-  local changed=()
+  local tmp var path parent target snapshot candidate
+  tmp=$(mktemp -d "${TMPDIR:-/tmp}/dotnix-update-stage.XXXXXX") || return 1
+  [[ $tmp == /* ]] || tmp=$PWD/$tmp
+  trap 'rm -rf -- "$tmp"' EXIT
+  git rev-parse --local-env-vars >"$tmp/git-env" || return 1
+  while IFS= read -r var; do unset "$var" || return 1; done <"$tmp/git-env"
+  mkdir -- "$tmp/tree" || return 1
   git ls-files -z |
     while IFS= read -r -d '' path; do
-      [[ -e $path || -L $path ]] && printf '%s\0' "$path"
+      parent=$path
+      while [[ $parent == */* ]]; do
+        parent=${parent%/*}
+        if [[ -L $parent ]]; then
+          printf 'refusing to snapshot %q through symlink %q\n' "$path" "$parent" >&2
+          exit 1
+        fi
+      done
+      if [[ -L $path || -f $path ]]; then
+        printf '%s\0' "$path" || exit 1
+      elif [[ -e $path ]]; then
+        printf 'unexpected type for tracked path %q\n' "$path" >&2
+        exit 1
+      fi
     done |
-    tar --null -T - -cf - | tar -C "$stage" -xf - || return 1
-  (
-    cd -- "$stage"
-    git init -q
-    git add -A
-    git -c user.name=dotnix-update -c user.email=dotnix-update@localhost commit -qm snapshot
-    # The stage's .envrc is a copy direnv never authorized, so the inherited BASH_ENV hook would
-    # exit the wrapper shell before the command runs.
-    env -u BASH_ENV "$@"
-  ) >>"$log" 2>&1 || return $?
-  while IFS= read -r -d '' path; do changed+=("$path"); done < <(
-    cd -- "$stage" && git add -A && git diff --cached --name-only -z
-  )
-  for path in "${changed[@]}"; do
-    if [[ $path != packages/* ]]; then
-      printf 'refusing to bring back %s: the update changed a file outside packages/\n' "$path" >&2
+    tar --no-recursion --null -T - -cf - | tar -C "$tmp/tree" -xf - || return 1
+
+  cd -P -- "$tmp/tree" || return 1
+  check_recipe "$recipe" || return 1
+  find . -type l -print0 >"$tmp/links" || return 1
+  while IFS= read -r -d '' path; do
+    IFS= read -r -d '' target < <(realpath -mz -- "$path") || return 1
+    if [[ $target != "$PWD" && $target != "$PWD/"* ]]; then
+      printf 'refusing to run the updater with symlink %q outside its copy\n' "$path" >&2
       return 1
     fi
-  done
-  for path in "${changed[@]}"; do
-    if [[ -e $stage/$path ]]; then
-      mkdir -p -- "$(dirname -- "$path")"
-      cp -- "$stage/$path" "$path"
-    else
-      rm -f -- "$path"
+  done <"$tmp/links"
+  git init -q && git config core.hooksPath /dev/null && git add --force -A &&
+    git -c user.name=dotnix-update -c user.email=dotnix-update@localhost commit --no-gpg-sign -qm snapshot || return 1
+  snapshot=$(git rev-parse HEAD) || return 1
+  # The stage's .envrc is a copy direnv never authorized, so the inherited BASH_ENV hook would
+  # exit the wrapper shell before the command runs.
+  env -u BASH_ENV nix-update "$name" --flake "$@" --override-filename "$recipe" || return $?
+
+  candidate=$(
+    export GIT_INDEX_FILE="$tmp/review.index"
+    git read-tree "$snapshot" && git ls-files --others -z >"$tmp/others" || exit 1
+    if IFS= read -r -d '' path <"$tmp/others"; then
+      printf 'refusing to bring back new path %q from %s\n' "$path" "$name" >&2
+      exit 1
     fi
-  done
-  return 0
-}
+    git add -u && git write-tree
+  ) || return 1
+  git diff --no-renames --name-status -z "$snapshot" "$candidate" -- >"$tmp/paths" || return 1
+  [[ -s $tmp/paths ]] || return 0
+  if ! printf 'M\0%s\0' "$recipe" | cmp -s -- - "$tmp/paths"; then
+    printf 'refusing to update %s: only edits to %q are allowed\n' "$name" "$recipe" >&2
+    git diff --no-renames --name-status "$snapshot" "$candidate" -- >&2
+    return 1
+  fi
+  check_recipe "$recipe" || return 1
+  git --literal-pathspecs diff --no-renames --no-ext-diff --no-textconv --binary --src-prefix=a/ --dst-prefix=b/ \
+    "$snapshot" "$candidate" -- "$recipe" >"$tmp/recipe.patch" || return 1
+  cd -P -- "$repo_root" || return 1
+  check_recipe "$recipe" || return 1
+  git apply --whitespace=nowarn -- "$tmp/recipe.patch"
+)
 
 # nix-update re-prefetches every --subpackage source even when the version did not change, so
 # skip it when the newest release matching the regex is already the pinned tag.
 pkg_update() {
-  local name=$1
-  shift
+  local name=$1 recipe=$2
+  shift 2
+  check_recipe "$recipe" && git --literal-pathspecs ls-files --error-unmatch -- "$recipe" >/dev/null || return 1
   if pkg_up_to_date "$name" "$@"; then
     return 0
   fi
-  staged_update "$logs_dir/$name.log" nix-update "$name" --flake "$@"
+  staged_update "$name" "$recipe" "$@"
 }
 
 pkg_up_to_date() {
@@ -357,11 +386,15 @@ if [[ $mode == "all" ]]; then
   run_node flake "flake lock" 1 update_flake "$@"
 fi
 
-while read -r name extra || [[ -n "${name:-}" ]]; do
-  [[ -z "$name" || "$name" == \#* ]] && continue
-  # shellcheck disable=SC2086
-  run_node pkg "$name" 1 pkg_update "$name" $extra
-done < packages/update.list
+while read -r -a entry || ((${#entry[@]})); do
+  name=${entry[0]:-}
+  [[ -z $name || $name == \#* ]] && continue
+  if [[ ! $name =~ ^[[:alnum:]][[:alnum:]_.-]*$ || -z ${entry[1]:-} ]]; then
+    printf 'invalid package update registration: %q\n' "${entry[*]}" >&2
+    exit 2
+  fi
+  run_node pkg "$name" 1 pkg_update "${entry[@]}"
+done < scripts/package-updates.list
 
 run_node plain "piliplus lock" 1 scripts/sh/sync-piliplus-locks.sh
 run_node plain "format" 0 just repo fmt
