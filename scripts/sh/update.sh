@@ -204,10 +204,69 @@ staged_update_in() {
   return 0
 }
 
+# nix-update re-prefetches every --subpackage source even when the version did not change, so
+# skip it when the newest release matching the regex is already the pinned tag.
 pkg_update() {
   local name=$1
   shift
+  if pkg_up_to_date "$name" "$@"; then
+    return 0
+  fi
   staged_update "$logs_dir/$name.log" nix-update "$name" --flake "$@"
+}
+
+pkg_up_to_date() {
+  local name=$1
+  shift
+  local regex="" limit=1000 tag url version latest
+  [[ " $* " == *" --use-github-releases "* && " $* " == *" --version=unstable "* ]] || return 1
+  while (($#)); do
+    case $1 in
+      --version-regex)
+        regex=$2
+        shift 2
+        ;;
+      --github-releases-limit)
+        limit=$2
+        shift 2
+        ;;
+      *)
+        shift
+        ;;
+    esac
+  done
+  [[ -n $regex ]] || return 1
+  tag=$(nix_readonly eval --raw ".#$name.src.tag" 2>/dev/null) || return 1
+  url=$(nix_readonly eval --raw ".#$name.src.url" 2>/dev/null) || return 1
+  version=$(nix_readonly eval --raw ".#$name.version" 2>/dev/null) || return 1
+  [[ $url =~ ^https://github\.com/([^/]+)/([^/]+)/ ]] || return 1
+  latest=$(
+    github_release_tags "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "$limit" |
+      grep -E -- "$regex" | sort -V | tail -n1 || true
+  )
+  [[ -n $latest && $latest == "$tag" ]] || return 1
+  printf 'Not updating version, already %s\n' "$version"
+}
+
+github_release_tags() {
+  local owner=$1 repo=$2 limit=$3 page=1 page_tags
+  local tags=()
+  local auth=()
+  if [[ -n ${GITHUB_TOKEN:-} ]]; then auth=(-H "Authorization: Bearer $GITHUB_TOKEN"); fi
+  while ((${#tags[@]} < limit)); do
+    page_tags=$(
+      curl -fsSL "${auth[@]}" \
+        "https://api.github.com/repos/$owner/$repo/releases?per_page=100&page=$page" |
+        jq -r '.[].tag_name'
+    ) || return 1
+    [[ -n $page_tags ]] || break
+    mapfile -t page_tags <<<"$page_tags"
+    tags+=("${page_tags[@]}")
+    ((${#page_tags[@]} < 100)) && break
+    page=$((page + 1))
+  done
+  ((${#tags[@]})) || return 1
+  printf '%s\n' "${tags[@]}"
 }
 
 run_node() {

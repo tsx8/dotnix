@@ -25,6 +25,20 @@ curl -fsSL --max-time 60 \
   "https://raw.githubusercontent.com/bggRGjQaUbCoE/PiliPlus/$version/pubspec.lock" \
   | yq eval --output-format=json --prettyPrint >"$lock_tmp"
 
+lock_unchanged() {
+  cmp -s -- "$lock_tmp" "$pkg_dir/pubspec.lock.json" &&
+    jq -e --slurpfile hashes "$pkg_dir/git-hashes.json" \
+      '([.packages | to_entries[] | select(.value.source == "git") | .key] | sort) == ($hashes[0] | keys | sort)
+        and all($hashes[0][]; type == "string" and length > 0)' \
+      "$lock_tmp" >/dev/null
+}
+
+# git-hashes.json only maps the lock's git dependencies to store hashes, so an unchanged
+# lock with a complete mapping cannot yield new hashes; delete entries there to force a refill.
+if lock_unchanged; then
+  exit 0
+fi
+
 nixpkgs_out="$(cd -- "$repo_root" && nix_readonly eval --impure --raw --expr '(builtins.getFlake (toString ./.)).inputs.nixpkgs.outPath')"
 # nix-prefetch-git resets HOME, where the inherited direnv hook looks for authorization.
 env -u BASH_ENV python3 "$nixpkgs_out/pkgs/development/compilers/dart/fetch-git-hashes.py" \
