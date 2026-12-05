@@ -2,8 +2,8 @@
   perSystem =
     { pkgs, ... }:
     {
-      packages.dmit-export = pkgs.callPackage ../../packages/dmit-export/package.nix {
-        policy = import ./policy.nix (import ../../links/maco-dmit.data.nix);
+      packages.dmit-export = pkgs.callPackage ./export/package.nix {
+        policy = import ./policy.nix (import ../../modules/connectivity/maco-dmit/link.data.nix);
         nodewd = ./nodewd.py;
       };
     };

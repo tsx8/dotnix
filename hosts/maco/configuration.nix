@@ -5,11 +5,20 @@
   modules,
   legacy,
 }:
+let
+  inherit (modules) nixos;
+in
 {
   # Import order is observable in the merged environment.systemPackages list.
   imports = [
     legacy.nixos
     inputs.home-manager.nixosModules.home-manager
+    nixos.macoDmitWireGuard
+    nixos.daeProxy
+    nixos.lanDhcp
+    nixos.wifiHotspot
+    ./network.nix
+    nixos.campusLogin
     ./identity.nix
     inputs.sops-nix.nixosModules.sops
     ./base.nix

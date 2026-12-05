@@ -2,7 +2,7 @@
 
 [根 flake](../flake.nix) 显式导入[功能入口](../modules/default.nix)和两台主机。新增能力时，在所属功能登记 `flake.modules.<class>.<name>`，再在需要它的目标选用：maco 的 [System 装配](../hosts/maco/configuration.nix)和 [Home 装配](../hosts/maco/home.nix)分别列出选择。未迁移的功能仍经原有聚合选项接入。[DMIT 入口](../hosts/dmit/default.nix)只生成 Debian 服务归档。
 
-配方、脚本和数据与功能就近维护。模块在 `imports` 中显式列出，数据由消费者显式 `import`，不递归扫描目录。
+配方、脚本和数据与功能就近维护。存放静态配置事实的 Nix 数据文件沿用 `*.data.nix` 命名，例如 [maco 的网络事实](../hosts/maco/network.data.nix)和[两端共享的隧道参数](../modules/connectivity/maco-dmit/link.data.nix)。后缀标识文件用途，不决定加载方式：模块在 `imports` 中显式列出，数据由消费者显式 `import`，不递归扫描目录。
 
 ## 项目环境
 

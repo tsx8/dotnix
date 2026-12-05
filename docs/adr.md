@@ -1,8 +1,12 @@
 # 架构决策记录
 
+## 功能负责登记，主机负责选择
+
+递归导入曾把“新增文件”和“启用功能”绑在一起，也把 maco 的登录名变成全仓参数。新功能就近登记具名模块；包输出可以存在而不被主机安装。由[主机装配](../hosts/maco/default.nix)绑定平台和局部登录名，Home 从原生账户选项取得名字与路径。这样 DMIT 无需个人账户，取消一个选择也不要求修改无关功能。跨功能依赖由真实消费者或装配处表达，例如[仅在两个服务都启用时声明 dae 对校园登录的依赖](../hosts/maco/network.nix)。
+
 ## 同仓管理，不等于整机接管
 
-maco 的磁盘、引导和系统由 dotnix 管理；DMIT 只需要维护已有服务。为了统一部署方式而把 VPS 改装成 NixOS，会把原本不打算接管的系统也纳入维护范围。因此两台主机共用[隧道地址](../links/maco-dmit.data.nix)，但各自部署。服务包在 maco 构建，不带凭据；DMIT 保留 Debian，沿用本机密钥。切换 maco 和[发布 DMIT 配置](../hosts/dmit/README.md)是两次独立操作。
+maco 的磁盘、引导和系统由 dotnix 管理；DMIT 只需要维护已有服务。为了统一部署方式而把 VPS 改装成 NixOS，会把原本不打算接管的系统也纳入维护范围。因此两台主机共用[隧道地址](../modules/connectivity/maco-dmit/link.data.nix)，但各自部署。服务包在 maco 构建，不带凭据；DMIT 保留 Debian，沿用本机密钥。切换 maco 和[发布 DMIT 配置](../hosts/dmit/README.md)是两次独立操作。
 
 ## 桌面和手机共用一个 T3 服务
 

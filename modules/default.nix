@@ -1,20 +1,15 @@
 {
   imports = [
+    ./campus
+    ./connectivity
     ./agents/default.nix
     ./agents/pi/default.nix
     ./agents/t3code/default.nix
     ./agents/tools/deepseek-search.nix
     ./agents/tools/obelisk.nix
     ./agents/tools/rea/default.nix
-    ./machine/network/campus.nix
-    ./machine/network/default.nix
-    ./machine/network/hotspot.nix
-    ./machine/network/lan.nix
-    ./machine/network/proxy.nix
-    ./machine/network/uplink.nix
     ./machine/storage/backup.nix
     ./machine/storage/default.nix
-    ./machine/wireguard.nix
     ./maintenance/assembly.nix
     ./personal/applications/chrome/default.nix
     ./personal/applications/feishu.nix

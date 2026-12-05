@@ -2,7 +2,7 @@
 
 [主机策略](policy.nix)只管理 Debian 13 上已有的 Xray、WireGuard 和 nodewd；不修改 SSH、UFW、云网络或已停用的 mihomo。DMIT 不安装 Nix。两端的 WireGuard 私钥各留本机，不向 DMIT 下发 maco 的恢复身份。
 
-[隧道地址](../../links/maco-dmit.data.nix)选用 CGNAT 段：T3 将来自 DMIT 的连接视作私网来源，手机又不会绕过发往 maco 的代理流量。Xray 只对 maco 的隧道 `/32` 放行，不扩大到整个私网。
+[隧道地址](../../modules/connectivity/maco-dmit/link.data.nix)选用 CGNAT 段：T3 将来自 DMIT 的连接视作私网来源，手机又不会绕过发往 maco 的代理流量。Xray 只对 maco 的隧道 `/32` 放行，不扩大到整个私网。
 
 ## 在线核验与首次接管
 
