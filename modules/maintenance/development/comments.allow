@@ -27,6 +27,7 @@ packages/mcp-deepseek-search/server.py	213511da84249dd8
 packages/piliplus/package.nix	30af79415e173150	6faf1197a0c106bb	f187a626f6470f70
 packages/rea/package.nix	e9d607f8199da84d	7d5bb74d9765671b
 packages/simple-live-app/package.nix	e177c88da6895a8c
+packages/t3code-nightly/package.nix	6e4d85e4b70a0c7c	691c2e1616fc4452
 packages/update.list	ce8fda468ef23a40
 scripts/just/repo.just	f1434e4a54dd36b1
 scripts/sh/disk.sh	b4053f694478cbca

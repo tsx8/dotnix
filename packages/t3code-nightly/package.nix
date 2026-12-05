@@ -23,6 +23,18 @@ let
         // {
           inherit version;
           hash = release.pnpmHash;
+          # The npm registry is routed through the overseas proxy, capped near 46 Mbps; this mirror is direct and about twice as fast.
+          # The mirror skips some prerelease versions, so a failed fetch is retried from the registry; the store does not record where tarballs came from.
+          prePnpmInstall = (args.prePnpmInstall or "") + ''
+            pnpm() {
+              if [[ ''${1:-} == install && -z ''${npmMirrorRetried:-} ]]; then
+                npmMirrorRetried=1
+                command pnpm "$@" --registry=https://registry.npmmirror.com && return
+                echo "npm mirror fetch failed; retrying from registry.npmjs.org" >&2
+              fi
+              command pnpm "$@"
+            }
+          '';
         }
       );
     rustPlatform = previous.rustPlatform // {
