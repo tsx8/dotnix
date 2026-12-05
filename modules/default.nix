@@ -1,12 +1,21 @@
 {
   imports = [
-    ./ai
+    ./ai/deepseek-search
+    ./ai/obelisk.nix
+    ./ai/pi
+    ./ai/rea
+    ./ai/shell-environment
+    ./ai/t3code
     ./campus
     ./connectivity
     ./desktop
-    ./gaming
+    ./gaming/steam.nix
+    ./gaming/zerotier
     ./storage
-    ./terminal
+    ./terminal/git.nix
+    ./terminal/kitty.nix
+    ./terminal/neovim.nix
+    ./terminal/session
     ./maintenance/development
     ./maintenance/mcp.nix
   ];
