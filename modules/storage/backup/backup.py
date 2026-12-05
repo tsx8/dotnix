@@ -289,7 +289,7 @@ def backup(settings, preserve, lock_descriptor):
 def main():
     parser = argparse.ArgumentParser(
         prog="backup-disks",
-        description="Back up Firebat root/home to Asgard, verify receipt metadata, then prune expired versions.",
+        description="Back up root and home to the configured data disk, verify receipt metadata, then prune expired versions.",
     )
     parser.add_argument(
         "--preserve",

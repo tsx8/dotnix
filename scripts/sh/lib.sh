@@ -76,7 +76,7 @@ mounted_system_disk() {
     nix_readonly eval --raw .#nixosConfigurations.maco.config.disko.devices.disk.system.device
   )"
   real="$(
-    whole_disk_device "$configured" "configure a valid system disk in modules/machine/storage/layout.data.nix"
+    whole_disk_device "$configured" "configure a valid system disk in hosts/maco/disks.nix"
   )" || return 1
   root="$(
     nix_readonly eval --raw '.#nixosConfigurations.maco.config.fileSystems."/".device'

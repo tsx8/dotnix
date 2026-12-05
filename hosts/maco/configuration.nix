@@ -14,6 +14,8 @@ in
     legacy.nixos
     inputs.home-manager.nixosModules.home-manager
     nixos.macoDmitWireGuard
+    nixos.btrfsStorage
+    nixos.btrfsBackup
     nixos.daeProxy
     nixos.lanDhcp
     nixos.wifiHotspot
@@ -25,7 +27,10 @@ in
   ];
 
   networking.hostName = hostName;
-  _module.args.personalLogin = login;
+  _module.args = {
+    personalLogin = login;
+    storageLayout = import ./disks.nix;
+  };
 
   home-manager = {
     useGlobalPkgs = true;

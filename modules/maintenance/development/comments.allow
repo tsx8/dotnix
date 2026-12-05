@@ -10,8 +10,8 @@ hosts/maco/base.nix	2bb30deffd55aded	2e0330433897023f	3a9a306cb0b2c3c9
 hosts/maco/identity.nix	2e1fc2374f50e133	4ec7de1e127d88b2
 modules/campus/default.nix	97870cb0c2196cb1
 hosts/maco/network.nix	d28bb94e54214fef	2f42ae405d4f2e2c
-modules/machine/storage/backup.py	15e8b2bb0d1426b7	4102c95e3289642f	e9492e68e1551f39
-modules/machine/storage/default.nix	8bf23aaac927be32
+modules/storage/backup/backup.py	15e8b2bb0d1426b7	4102c95e3289642f	e9492e68e1551f39
+modules/storage/default.nix	8bf23aaac927be32
 modules/maintenance/development/default.nix	49f134b9fea7f6ff
 modules/personal/applications/chrome/default.nix	7cd82cf1b60a56df	07901be59c4b4867	69b313f572ffaa33	866bb322f8a6a467
 modules/personal/applications/kitty.nix	be766ee3a6be5bc9

@@ -4,6 +4,8 @@ let
   login = "tsxb";
 in
 {
+  imports = [ ./disko.nix ];
+
   dotnix.host.userName = login;
 
   flake.nixosConfigurations.${hostName} = inputs.nixpkgs.lib.nixosSystem {

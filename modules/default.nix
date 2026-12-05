@@ -2,14 +2,13 @@
   imports = [
     ./campus
     ./connectivity
+    ./storage
     ./agents/default.nix
     ./agents/pi/default.nix
     ./agents/t3code/default.nix
     ./agents/tools/deepseek-search.nix
     ./agents/tools/obelisk.nix
     ./agents/tools/rea/default.nix
-    ./machine/storage/backup.nix
-    ./machine/storage/default.nix
     ./maintenance/assembly.nix
     ./personal/applications/chrome/default.nix
     ./personal/applications/feishu.nix

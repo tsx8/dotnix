@@ -21,7 +21,7 @@ lsblk -o NAME,PATH,SIZE,MODEL,SERIAL,MOUNTPOINTS
 ls -l /dev/disk/by-id/
 ```
 
-把实物磁盘与[磁盘布局](../../modules/machine/storage/layout.data.nix)中的 by-id 对上。`disk.system` 必需。长期单盘使用时移除整个 `disk.data`，这样不生成数据盘挂载、用户链接或跨盘备份。数据盘只是暂时不在场则保留声明，不把数据改存到系统盘。
+把实物磁盘与[主机磁盘事实](disks.nix)中的 by-id 对上。`system` 必需。长期单盘使用时移除整个 `data` 段，这样不生成数据盘挂载、用户链接或跨盘备份。数据盘只是暂时不在场则保留声明，不把数据改存到系统盘。
 
 **下一条命令会清空整个系统盘。** 核对型号、序列号和完整 by-id，确认目标获批后再运行。它把系统挂到 `/mnt`，不要求数据盘在场，不改写布局文件。
 
