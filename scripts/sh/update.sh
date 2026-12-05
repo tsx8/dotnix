@@ -180,7 +180,9 @@ staged_update_in() {
     git init -q
     git add -A
     git -c user.name=dotnix-update -c user.email=dotnix-update@localhost commit -qm snapshot
-    "$@"
+    # The stage's .envrc is a copy direnv never authorized, so the inherited BASH_ENV hook would
+    # exit the wrapper shell before the command runs.
+    env -u BASH_ENV "$@"
   ) >>"$log" 2>&1 || return $?
   while IFS= read -r -d '' path; do changed+=("$path"); done < <(
     cd -- "$stage" && git add -A && git diff --cached --name-only -z

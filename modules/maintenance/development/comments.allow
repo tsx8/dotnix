@@ -31,4 +31,4 @@ packages/update.list	ce8fda468ef23a40
 scripts/just/repo.just	f1434e4a54dd36b1
 scripts/sh/disk.sh	b4053f694478cbca
 scripts/sh/sync-piliplus-locks.sh	8bfbfab3f4a68d37
-scripts/sh/update.sh	6b2a8b4f6baed7c2	7b6a0c24f3f39bf4	21750f793638e151
+scripts/sh/update.sh	6b2a8b4f6baed7c2	7b6a0c24f3f39bf4	21750f793638e151	467308295bb102be	793c2c4b1765418c
