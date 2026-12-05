@@ -30,15 +30,10 @@ in
     nixos.desktopKeyboard
     nixos.rimeInputMethod
     nixos.zed
-    nixos.wemeet
-    nixos.wechat
-    nixos.simpleLive
-    nixos.qqmusic
-    nixos.piliplus
+    nixos.desktopAppPackages
     nixos.neovim
     nixos.kitty
     nixos.git
-    nixos.feishu
     nixos.chrome
     inputs.home-manager.nixosModules.home-manager
     nixos.macoDmitWireGuard
