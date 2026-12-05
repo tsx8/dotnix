@@ -10,7 +10,6 @@
         "x-scheme-handler/clash" = "flclash-url-handler.desktop";
         "x-scheme-handler/clashmeta" = "flclash-url-handler.desktop";
         "x-scheme-handler/flclash" = "flclash-url-handler.desktop";
-        "x-scheme-handler/t3code" = "com.t3tools.T3Code.desktop";
         "x-scheme-handler/zcode" = "zcode.desktop";
         "x-scheme-handler/codex" = "chatgpt.desktop";
       };

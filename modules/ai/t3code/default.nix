@@ -65,6 +65,8 @@ in
         };
       };
 
+      xdg.mimeApps.defaultApplications."x-scheme-handler/t3code" = "com.t3tools.T3Code.desktop";
+
       systemd.user.services.t3code.Service.Environment =
         # With linger the unit starts at boot, before any login session: the
         # PAM/session environment (DIRENV_CONFIG included) is only imported
