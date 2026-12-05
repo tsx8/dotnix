@@ -1,7 +1,17 @@
 modules:
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   inherit (modules) homeManager;
+  piBuild =
+    (import ../../lib/agent/eval.nix {
+      inherit pkgs;
+      modules = [ modules.agent.pi ];
+    }).config.agent.build;
 in
 {
   imports = [
@@ -13,7 +23,12 @@ in
     homeManager.desktopMimeApps
     homeManager.rea
     homeManager.t3code
+    homeManager.pi
     homeManager.obelisk
+    homeManager.piMcpDeepseekSearch
+    homeManager.piMcpDotnix
+    homeManager.piMcpNixos
+    homeManager.piMcpRea
   ];
 
   programs.t3code.userSettings.providerInstances = {
@@ -35,6 +50,7 @@ in
     };
   };
 
+  _module.args = { inherit (piBuild) piModels piDeclaredSettings; };
   home.stateVersion = "26.05";
   home.packages = lib.mkForce [ config.home.sessionVariablesPackage ];
 }

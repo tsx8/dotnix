@@ -1,20 +1,17 @@
 { config, inputs, ... }:
 let
   hostName = "maco";
-  login = "tsxb";
 in
 {
   imports = [ ./disko.nix ];
-
-  dotnix.host.userName = login;
 
   flake.nixosConfigurations.${hostName} = inputs.nixpkgs.lib.nixosSystem {
     system = "x86_64-linux";
     modules = [
       (import ./configuration.nix {
-        inherit inputs hostName login;
+        inherit inputs hostName;
         inherit (config.flake) modules;
-        legacy = config.dotnix.modules;
+        login = "tsxb";
       })
     ];
   };

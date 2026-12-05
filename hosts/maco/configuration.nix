@@ -3,7 +3,6 @@
   hostName,
   login,
   modules,
-  legacy,
 }:
 let
   inherit (modules) nixos;
@@ -28,7 +27,6 @@ in
     nixos.git
     nixos.feishu
     nixos.chrome
-    legacy.nixos
     inputs.home-manager.nixosModules.home-manager
     nixos.macoDmitWireGuard
     nixos.btrfsStorage
@@ -45,6 +43,7 @@ in
     nixos.obelisk
     nixos.deepseekSearch
     nixos.t3code
+    nixos.pi
     nixos.agentShell
   ];
 
@@ -57,9 +56,6 @@ in
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = false;
-    users.${login}.imports = [
-      (import ./home.nix modules)
-      legacy.home
-    ];
+    users.${login} = import ./home.nix modules;
   };
 }
