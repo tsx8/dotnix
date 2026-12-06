@@ -17,6 +17,13 @@ in
   };
 
   perSystem = { pkgs, ... }: {
-    packages = { inherit (pkgs) age sops nixos-facter; };
+    packages = {
+      inherit (pkgs)
+        age
+        sops
+        nixos-facter
+        nixos-install
+        ;
+    };
   };
 }

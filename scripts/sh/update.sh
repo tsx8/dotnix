@@ -401,7 +401,7 @@ run_node plain "format" 0 just repo fmt
 
 if [[ $mode == "all" ]]; then
   run_node plain "lint" 0 just repo lint
-  run_node plain "test" 0 just repo test
+  run_node plain "check" 0 just repo check
 fi
 
 if ((${#failures[@]} > 0)); then

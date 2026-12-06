@@ -46,6 +46,7 @@ in
     nixos.t3code
     nixos.pi
     nixos.agentShell
+    nixos.envInspect
   ];
 
   networking.hostName = hostName;

@@ -6,11 +6,19 @@
 
 由[主机装配](../hosts/maco/default.nix)绑定平台和局部登录名，Home 从原生账户选项取得名字与路径。这样 DMIT 无需个人账户，取消一个选择也不要求修改无关功能。跨功能依赖由真实消费者或装配处表达，例如[仅在两个服务都启用时声明 dae 对校园登录的依赖](../hosts/maco/network.nix)。
 
+## 仓库工程设施由根 flake 装配
+
+formatter、devShell 和检查配置服务于仓库，不是主机功能，由根 flake 显式导入 [project](../project/default.nix)。安装工具 `nixos-install` 随 [maco 主机工具](../hosts/maco/default.nix)导出，flake 属性不变。任务发现沿用 just，不另建注册表。
+
 ## Agent 声明能力，Home 配置使用它的软件
 
 原先只有加载 Pi 模块才能解释 MCP 声明，独立求值的结果也是 Pi 的 JSON。现在功能贡献的是技能目录、stdio 连接、模型和提供商。[Agent 求值器](../lib/agent/eval.nix)按原生模块规则组合并检查断言，直接返回[能力数据](../lib/agent/options.nix)，不安装程序、不生成客户端配置。[maco 的 Agent 组合](../hosts/maco/agent.nix)选择能力、模型顺序与默认模型；目录里登记了某个模型，并不代表客户端已选用它。提供商未声明协议或端点时，访问方式交给客户端已有的接入；这不证明账户有权限或远端模型可用。
 
 [Home](../hosts/maco/home.nix) 将共享技能逐个链接到 `.agents/skills`。[Pi 的 Home 模块](../modules/ai/pi/home.nix)解释上下文窗口、[工具曝光策略](../modules/ai/pi/mcp-policy.data.nix)和运行时文件引用。Pi 的 `enabledModels` 也接受模糊匹配，所以生成配置时只映射锁定版本目录中的精确 ID，所需窗口与内建值不同时才写覆盖。升级 Pi 时需核对其内建窗口。选中的接入或曝光策略无法映射时求值报错，不在生成阶段替换模型或开放新工具；这不控制 Pi 运行时的目录刷新、鉴权或跨提供商回退。T3 仍由 maco 指定后端，不把其驱动当成模型提供商。当前没有需要共享的插件或通用指令，不登记空类别，也不再引入产品适配层。
+
+## 在实际执行入口按需观测
+
+`env-inspect` 由 System 安装，Agent 只声明技能，Home 沿用通用的技能链接。用 CLI 在实际执行命令的 shell 中观测，避免把 MCP 服务的上下文当成执行现场；服务诊断仍由 `mcp-dotnix` 或原生命令按目标查询。不为此新增 MCP 入口、项目依赖或自动注入。
 
 ## 同仓管理，不等于整机接管
 
@@ -30,4 +38,4 @@ Pi、T3 和 Zed 都会写回设置。整份文件链接到 Nix store 会阻止�
 
 ## 注释按内容审阅，不按总行数分配额度
 
-只限制总行数时，删掉十条已审阅的注释，就能换进十条未经审阅的新注释而通过检查。因此[注释检查](../modules/maintenance/development/comment-check.py)按文件核对内容和出现次数：删掉旧注释就移除对应记录，不给其他注释腾出名额。
+只限制总行数时，删掉十条已审阅的注释，就能换进十条未经审阅的新注释而通过检查。因此[注释检查](../project/comment-check.py)按文件核对内容和出现次数：删掉旧注释就移除对应记录，不给其他注释腾出名额。

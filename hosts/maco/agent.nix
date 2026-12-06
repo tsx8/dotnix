@@ -1,6 +1,7 @@
 capabilities: {
   imports = with capabilities; [
     codingModels
+    environmentAwareness
     localDiagnostics
     nixLookup
     obeliskSkill

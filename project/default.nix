@@ -24,10 +24,6 @@
     {
       formatter = pkgs.nixfmt-tree;
 
-      packages = {
-        inherit (pkgs) nixos-install;
-      };
-
       devShells.default = pkgs.mkShell {
         packages = [
           pkgs.just

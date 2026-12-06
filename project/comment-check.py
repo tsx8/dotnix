@@ -14,7 +14,7 @@ from pygments.token import Comment, String, Text
 from unidiff import PatchSet
 
 
-BASELINE = Path("modules/maintenance/development/comments.allow")
+BASELINE = Path("project/comments.allow")
 LANGUAGES = {
     ".nix": "nix", ".sh": "bash", ".envrc": "bash", ".py": "python",
     ".lua": "lua", ".yaml": "yaml", ".toml": "toml", ".h": "cpp", ".cpp": "cpp",

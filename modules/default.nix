@@ -17,7 +17,7 @@
     ./terminal/kitty.nix
     ./terminal/neovim.nix
     ./terminal/session
-    ./maintenance/development
+    ./maintenance/environment
     ./maintenance/mcp.nix
   ];
 }

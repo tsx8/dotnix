@@ -4,7 +4,7 @@
 
 - 允许破坏性变更，不要求兼容旧版本。提交信息必须说明破坏性变更的动机和影响。
 - 软件来源默认按官方 flake、nixpkgs-unstable、第三方或自建 flake 的顺序选择。若 nixpkgs-unstable 已满足版本与配置需求，且不需要官方集成，优先用 nixpkgs 的包，例如 just。
-- 注释默认不增加。先用命名或检查表达。非常规、易被误改的配置须就地注明原因，删改时同步收紧[注释基线](modules/maintenance/development/comments.allow)。
+- 注释默认不增加。先用命名或检查表达。非常规、易被误改的配置须就地注明原因，删改时同步收紧[注释基线](project/comments.allow)。
 - maco 的系统应用由 NixOS 管理，项目应用由项目 flake 或 devShell 管理。Home Manager 只管理用户配置，不安装应用。
 - flake 输入默认 `inputs.X.nixpkgs.follows = "nixpkgs"`。只有上游明确要求保留自己的 nixpkgs，或必须复用上游锁定的构建产物和缓存时才例外，并在 `flake.nix` 注明原因。
 
