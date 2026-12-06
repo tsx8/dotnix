@@ -1,9 +1,8 @@
 capabilities: {
   imports = with capabilities; [
     codingModels
-    environmentAwareness
-    localDiagnostics
     nixLookup
+    nixos
     obeliskSkill
     reaSkill
     reaMcp

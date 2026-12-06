@@ -2,6 +2,7 @@
   imports = [
     ./ai/deepseek-search
     ./ai/models.nix
+    ./ai/nix-lookup.nix
     ./ai/obelisk.nix
     ./ai/pi
     ./ai/rea
@@ -17,7 +18,6 @@
     ./terminal/kitty.nix
     ./terminal/neovim.nix
     ./terminal/session
-    ./maintenance/environment
-    ./maintenance/mcp.nix
+    ./maintenance/nixos
   ];
 }

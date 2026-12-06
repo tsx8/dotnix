@@ -14,9 +14,6 @@
         ps.pygments
         ps.unidiff
       ]);
-      mcpDotnixCli = pkgs.writeShellScriptBin "mcp-dotnix" ''
-        exec "${config.packages.mcp-dotnix}/bin/mcp-dotnix" "$@"
-      '';
       mcpNixosCli = pkgs.writeShellScriptBin "mcp-nixos" ''
         exec "${config.packages.mcp-nixos}/bin/mcp-nixos" "$@"
       '';
@@ -44,7 +41,6 @@
           '')
           nixUpdate
 
-          mcpDotnixCli
           mcpNixosCli
         ];
       };

@@ -6,20 +6,6 @@
       fetch = "deferred";
     };
   };
-  mcp-dotnix = {
-    description = "Read-only local NixOS diagnostics.";
-    timeout = 120;
-    toolExposure = {
-      system_status = "deferred";
-      unit_status = "deferred";
-      unit_journal = "deferred";
-      kernel_log = "deferred";
-      boot_list = "deferred";
-      disk_status = "deferred";
-      network_status = "deferred";
-      nixos_generations = "deferred";
-    };
-  };
   mcp-nixos = {
     description = "Query Nix packages, options, documentation, and flake inputs.";
     timeout = 120;

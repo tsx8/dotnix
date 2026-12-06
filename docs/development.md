@@ -36,11 +36,9 @@ programs.codex = {
 nix develop --no-update-lock-file --no-write-lock-file --command just repo lint
 ```
 
-项目专用工具放在 devShell，不重复安装系统通用工具。若新增本地源码依赖，同步调整 [.envrc](../.envrc) 的监视范围。未跟踪且未忽略的文件会让 fmt、lint 和 check 停止；只对本次要交付的文件执行 `git add -- <路径>`。
+项目专用工具放在 devShell，不重复安装系统通用工具。若新增 devShell 的本地源码依赖，同步调整 [.envrc](../.envrc) 的监视范围。Git flake 源不包含未跟踪文件：新输入按 [标准流程](../AGENTS.md#标准流程)在求值或构建前纳入。无关的未跟踪文件不会触发仓库门禁；格式化仍按工具的扫描范围执行，有无关源码时先核对范围。
 
 进入项目环境后，用 `just --list`、`just --list repo` 或 `just --list os` 查找操作，用 `just --show repo::check` 等查看实际 recipe。Nix 产物按 flake 属性选择，例如 maco 的系统配置 `nixosConfigurations.maco` 和安装工具 `packages.x86_64-linux.nixos-install`，无需先枚举全部输出。
-
-在 maco 上需要核对当前执行上下文或资源限制时，从实际命令入口运行 `env-inspect --help`；[environment-awareness 技能](../modules/maintenance/environment/environment-awareness/SKILL.md)说明何时查询和如何使用证据。
 
 ## 验证要求
 
@@ -48,18 +46,20 @@ nix develop --no-update-lock-file --no-write-lock-file --command just repo lint
 | --- | --- |
 | 只读调查 | 给出支持结论的证据，不需要构建。 |
 | 说明文档或常驻指令 | 核对路径、链接、命令与[操作授权](../AGENTS.md#操作边界)，运行 `git diff --check HEAD`。检查危险示例的语法，不执行示例。 |
-| 开发环境、脚本、工具或包 | `just repo fmt`、`just repo lint`、`just repo check`；补验成功和失败路径。改包还要实际构建对应产物。 |
-| 影响 maco 系统配置 | `just repo fmt`、`just os build`；后者先执行 `repo lint` 和 `repo check`，再构建整机，不激活。 |
+| Nix 装配或 devShell | 检查受影响的格式与静态规则，求值相关输出；需要产物时实际构建。 |
+| 包、脚本或运行逻辑 | 构建受影响的包，验证本次改变的运行行为；错误处理有变化时补验对应失败路径。 |
+| 文件移动或功能删除 | 核对引用及受影响输出，不重测已退役的实现。 |
+| 主机装配 | 构建受影响的主机系统；激活需要独立批准。 |
 
-`just repo check` 运行 `nix flake check`，检查 flake 输出并构建已声明的 `checks`，不更新锁文件。它不替代指定包或整机的构建，也不激活系统。
+`just repo fmt` 修改源码格式，`just repo lint` 检查格式与静态规则。`just repo check` 运行 `nix flake check`，检查 flake 输出并构建已声明的 `checks`，不更新锁文件，也不替代指定包或整机构建。`just os build` 只构建 maco，不激活，也不隐式运行 lint 或 flake check。
 
-构建回答“能否生成”，不回答“能否运行”。用实际产物检验行为（例如通过 stdio 初始化 MCP 并枚举工具）；需要启动、挂载或网络环境时先用一次性 VM。只在确实依赖真机时考虑获批激活，不为例行验证新增 CI、常驻服务或固定的配置行为测试套件。
+按影响选择入口，复用仍适用的检查结果。构建通过不等于运行通过；需要隔离启动、挂载或网络环境时优先使用一次性 VM，不为例行验证新增 CI、常驻服务或固定的配置行为测试套件。
 
 lint 按文件核对已审阅的源码注释。删注释时清理失效指纹；确有必要的新注释逐条审阅，不整批刷新[基线](../project/comments.allow)。
 
 ## 应用与更新
 
-- 先取得针对 **maco 宿主**的激活批准。只临时激活、不改默认启动项时用 `just os test`；要同时更改默认启动项才用 `just os switch [label]`。`os test` 自带 `repo lint` 和 `repo check`，`os switch` 不带，须已有适用于当前内容的检查结果。回滚系统代不会还原程序已合并写入的用户文件。
+- 先取得针对 **maco 宿主**的激活批准。只临时激活、不改默认启动项时用 `just os test`；要同时更改默认启动项才用 `just os switch [label]`。`os test` 和 `os switch` 都不隐式运行仓库检查；应用前按变更影响取得或复用仍适用的结果。回滚系统代不会还原程序已合并写入的用户文件。
 - switch 的默认 label 是工作树 Git tree hash 的前 12 位，不是提交号或闭包哈希。计算时不要并行修改工作树。
 - `just repo update [输入名…]` 更新指定输入（不指定则更新全部），然后更新[登记包](../scripts/package-updates.list)、同步 PiliPlus 锁，运行 fmt、lint 和 check。`just repo pkg-update` 只做包更新、PiliPlus 锁同步和格式化。登记表为每个包指定一份可写配方。单包更新在副本运行；只有该文件的普通修改才会带回，出现新增、删除、改名或越界改动时该次不回写。PiliPlus 的两个 JSON 锁由独立步骤管理。整轮不是事务，失败后看输出的日志，已成功的步骤不会撤销。
 

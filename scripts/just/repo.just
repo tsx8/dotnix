@@ -1,12 +1,11 @@
 set working-directory := "../.."
 
 [doc('Rewrite source formatting without activating the system.')]
-fmt: _source-ready
+fmt:
   nix fmt
 
 [doc('Check formatting, static diagnostics, and repository rules without editing source or activating the system.')]
-lint: _source-ready
-  @scripts/sh/module-layout.sh
+lint:
   @check-comments
   @just repo _tracked-files '*.nix' | xargs -0 -r nix fmt -- --no-cache --fail-on-change
   @just repo _tracked-files '*.nix' | xargs -0 -r nixf-diagnose
@@ -16,7 +15,7 @@ lint: _source-ready
   @scripts/sh/overlay-advisory.sh
 
 [doc('Run Nix flake checks and build declared checks without editing source or activating the system.')]
-check: _source-ready
+check:
   @nix flake check --no-update-lock-file --no-write-lock-file
 
 [doc('Update registered non-flake package recipes and PiliPlus locks, then format source; do not activate the system.')]
@@ -31,10 +30,3 @@ update *inputs:
 _tracked-files PATTERN:
   @git ls-files -z -- {{quote(PATTERN)}} | \
     xargs -0 -r sh -c 'for path; do if [ -e "$path" ] || [ -L "$path" ]; then printf "%s\0" "$path"; fi; done' sh
-
-_source-ready:
-  @untracked="$(git ls-files --others --exclude-standard)" || exit "$?"; \
-    if [ -n "$untracked" ]; then \
-      printf 'Untracked files must be explicitly tracked, moved out, or ignored before checking:\n%s\n' "$untracked" >&2; \
-      exit 1; \
-    fi

@@ -8,7 +8,7 @@
 
 ## 仓库工程设施由根 flake 装配
 
-formatter、devShell 和检查配置服务于仓库，不是主机功能，由根 flake 显式导入 [project](../project/default.nix)。安装工具 `nixos-install` 随 [maco 主机工具](../hosts/maco/default.nix)导出，flake 属性不变。任务发现沿用 just，不另建注册表。
+formatter、devShell 和检查配置服务于仓库，不是主机功能，由根 flake 显式导入 [project](../project/default.nix)。安装工具 `nixos-install` 随 [maco 主机工具](../hosts/maco/default.nix)导出，flake 属性不变。任务发现沿用 just，不另建注册表。检查与构建、激活分别调用，才能复用仍适用的结果；目录形状或无关的未跟踪文件本身不是失败理由。
 
 ## Agent 声明能力，Home 配置使用它的软件
 
@@ -18,7 +18,7 @@ formatter、devShell 和检查配置服务于仓库，不是主机功能，由�
 
 ## 在实际执行入口按需观测
 
-`env-inspect` 由 System 安装，Agent 只声明技能，Home 沿用通用的技能链接。用 CLI 在实际执行命令的 shell 中观测，避免把 MCP 服务的上下文当成执行现场；服务诊断仍由 `mcp-dotnix` 或原生命令按目标查询。不为此新增 MCP 入口、项目依赖或自动注入。
+两套自研观测工具曾另行解释 Git、direnv、cgroup 和服务日志，既增加维护成本，也缩窄了原生语义。现在从实际执行入口按任务调用原生命令，以 [NixOS 技能](../modules/maintenance/nixos/SKILL.md)保留观察对象与结果范围的知识。`mcp-nixos` 继续查询 Nix 包、选项和输入，不代表当前运行状态。
 
 ## 同仓管理，不等于整机接管
 
