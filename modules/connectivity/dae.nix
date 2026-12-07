@@ -1,6 +1,7 @@
 daeuniverse:
 {
   config,
+  lib,
   pkgs,
   campusDns,
   lanInterface,
@@ -8,7 +9,14 @@ daeuniverse:
   ...
 }:
 {
-  imports = [ daeuniverse.nixosModules.dae ];
+  imports = [
+    daeuniverse.nixosModules.dae
+    ../../lib/agent/nixos-context.nix
+  ];
+
+  dotnix.agent.context = lib.mkIf config.services.dae.enable ''
+    The declared dae configuration provides transparent proxying and split DNS. Absence of HTTP_PROXY does not imply a direct connection; this declaration does not prove current connectivity.
+  '';
 
   sops.secrets = {
     dae-node-ip = { };

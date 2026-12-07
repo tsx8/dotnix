@@ -20,6 +20,10 @@ formatter、devShell 和检查配置服务于仓库，不是主机功能，由�
 
 两套自研观测工具曾另行解释 Git、direnv、cgroup 和服务日志，既增加维护成本，也缩窄了原生语义。现在从实际执行入口按任务调用原生命令，以 [NixOS 技能](../modules/maintenance/nixos/SKILL.md)保留观察对象与结果范围的知识。`mcp-nixos` 继续查询 Nix 包、选项和输入，不代表当前运行状态。
 
+## Agent 复用 Pi 的原生活动上下文
+
+NixOS 功能贡献声明性文本，由 maco 桥接到独立 Agent 求值，Home 交给 Pi 原生 `appendSystem`。运行事实由 Pi 扩展在请求末尾临时补充，不另存逐轮快照。`session` 的变更通过原生边界写入，缩减的是活动投影，原始历史仍可回读。自动压缩使用 Pi 默认值或用户配置，不由模型窗口换算统一的 reserve。
+
 ## 项目环境在 Pi 执行 Bash 时加载
 
 Pi 启动时清除继承的 `BASH_ENV`，避免项目环境加载失败使整个会话退出。Home 通过 Pi 的 `shellPath` 在发起 Bash 命令时接回现有 direnv 加载器：命令失败仍可在原会话修复。T3 自己启动的 shell 保留原有环境。

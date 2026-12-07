@@ -1,4 +1,8 @@
-{ pkgs, ... }: {
+{ config, pkgs, ... }:
+let
+  inherit (config.systemd.slices.build.sliceConfig) CPUWeight MemoryHigh;
+in
+{
   nixpkgs.config.allowUnfree = true;
 
   nix.settings.experimental-features = [
@@ -53,6 +57,11 @@
     };
   };
   systemd.services.nix-daemon.serviceConfig.Slice = "build.slice";
+
+  dotnix.agent.context = ''
+    maco is managed by dotnix; host configuration starts at hosts/maco/default.nix in that repository.
+    Declared local Nix daemon policy: slice ${config.systemd.services.nix-daemon.serviceConfig.Slice}, CPUWeight=${toString CPUWeight} (relative weight), MemoryHigh=${toString MemoryHigh} (reclaim threshold), and nix.settings.cores=${toString config.nix.settings.cores} per build. These are not a guarantee of build resources and do not describe remote builders.
+  '';
 
   time.timeZone = "Asia/Shanghai";
   i18n.defaultLocale = "en_US.UTF-8";

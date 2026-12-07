@@ -24,6 +24,12 @@ let
 in
 {
   options = {
+    context = mkOption {
+      type = types.lines;
+      default = "";
+      description = "Stable context contributed by selected Agent capabilities.";
+    };
+
     skills = mkOption {
       type = types.attrsOf (
         types.submodule {

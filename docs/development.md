@@ -24,6 +24,10 @@ programs.codex = {
 
 这不是 maco 的默认选择。共享连接不等于共享工具曝光、权限或凭据处理策略；消费端须按需选入并检查其支持的语义。
 
+System 的稳定上下文由 [NixOS 文本选项](../lib/agent/nixos-context.nix)贡献，maco 将其交给 Agent；Pi Home 把结果并入原生 `APPEND_SYSTEM.md`。这是声明而非实时状态；受信仓库的 Pi prompt override 继续按原生规则生效，新配置需在 Pi 重载或新会话中读取。
+
+Pi 在每次模型请求时补充宿主时间、模型和上下文估计。`session` 可按需查看活动条目和用量，或在当前工具轮次结束后缩减历史工具结果、写入工作摘要。缩减不删除原始记录，模型应以新请求看到的原生结果为准。
+
 ## 项目环境
 
 项目环境以 `x86_64-linux` 为目标。宿主须有启用 flakes 的 Nix 和 Git；自动加载还需宿主提供 direnv 与 nix-direnv。开发工具由 `devShells.x86_64-linux.default` 按根 `flake.lock` 提供，不等同于宿主已安装的工具；在实际执行的 shell 中用 `command -v` 确认解析到的程序。

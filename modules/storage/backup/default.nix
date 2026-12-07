@@ -82,6 +82,14 @@ let
     '';
   };
 in
-lib.mkIf (config.disko.devices.disk ? data) {
-  environment.systemPackages = [ backupDisks ];
+{
+  imports = [ ../../../lib/agent/nixos-context.nix ];
+
+  config = lib.mkIf (config.disko.devices.disk ? data) {
+    environment.systemPackages = [ backupDisks ];
+
+    dotnix.agent.context = ''
+      The backup-disks command handles backups to the configured data disk. Check that disk's actual mounts before using it; the declaration does not mean that the disk is present.
+    '';
+  };
 }

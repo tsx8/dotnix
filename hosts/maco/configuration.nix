@@ -9,7 +9,10 @@ let
   inherit (modules) nixos;
   agent = import ../../lib/agent/eval.nix {
     inherit pkgs;
-    modules = [ (import ./agent.nix modules.agent) ];
+    modules = [
+      (import ./agent.nix modules.agent)
+      { context = config.dotnix.agent.context; }
+    ];
     specialArgs.deepseekKeyFile = config.sops.secrets.deepseek-search.path;
   };
 in
@@ -40,6 +43,7 @@ in
     ./identity.nix
     inputs.sops-nix.nixosModules.sops
     ./base.nix
+    ../../lib/agent/nixos-context.nix
     nixos.rea
     nixos.obelisk
     nixos.deepseekSearch

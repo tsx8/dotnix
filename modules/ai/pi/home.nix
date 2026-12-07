@@ -38,8 +38,6 @@ let
   overrides = lib.groupBy (m: m.provider) (
     builtins.filter (m: catalogWindows.${m.provider}.${m.id} != m.contextWindow) selected
   );
-  # Compact at about contextWindow/e used tokens; reserve the rest of the model window.
-  reserve = window: builtins.ceil (window * 0.63212055882855767);
   piBash = pkgs.writeShellScript "pi-bash" ''
     export DIRENV_CONFIG=/etc/direnv
     export BASH_ENV="$DIRENV_CONFIG/bash-env"
@@ -57,14 +55,6 @@ let
       "+grep"
       "+find"
     ];
-    compaction.modelOverrides = builtins.listToAttrs (
-      map (
-        m:
-        lib.nameValuePair (nativeId m) {
-          reserveTokens = reserve m.contextWindow;
-        }
-      ) selected
-    );
   }
   // lib.optionalAttrs (selected != [ ]) {
     enabledModels = map nativeId selected;
@@ -103,14 +93,12 @@ let
     {
       name = "settings.json";
       static = json.generate "pi-declared-settings.json" settings;
-      jqOperation = ''
-        ($dynamic * $static)
-        | .compaction.modelOverrides |= with_entries(select($static.compaction.modelOverrides[.key] != null))
-      ''
-      + lib.optionalString (
-        agent.modelSelection.default == null
-      ) "| del(.defaultProvider, .defaultModel)\n"
-      + lib.optionalString (selected == [ ]) "| del(.enabledModels)\n";
+      jqOperation =
+        "($dynamic * $static)\n"
+        + lib.optionalString (
+          agent.modelSelection.default == null
+        ) "| del(.defaultProvider, .defaultModel)\n"
+        + lib.optionalString (selected == [ ]) "| del(.enabledModels)\n";
     }
     {
       name = "mcp.json";
@@ -144,13 +132,23 @@ in
   programs.pi-coding-agent = {
     enable = true;
     package = null;
-    appendSystem = ./APPEND_SYSTEM.md;
+    appendSystem = lib.mkBefore (
+      lib.concatStringsSep "\n\n" [
+        (builtins.readFile ./APPEND_SYSTEM.md)
+        agent.context
+        ''
+          The default local Bash tool starts a new process each time and loads authorized direnv state for its starting directory. A command's cd and export do not persist into later calls.
+        ''
+      ]
+    );
     models.providers = lib.mapAttrs (_: entries: {
       modelOverrides = builtins.listToAttrs (
         map (m: lib.nameValuePair m.id { inherit (m) contextWindow; }) entries
       );
     }) overrides;
   };
+
+  home.file."${cfg.configDir}/extensions/session.ts".source = ./session.ts;
 
   home.activation.piSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
     lib.concatMapStrings (entry: ''
