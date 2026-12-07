@@ -20,6 +20,10 @@ formatter、devShell 和检查配置服务于仓库，不是主机功能，由�
 
 两套自研观测工具曾另行解释 Git、direnv、cgroup 和服务日志，既增加维护成本，也缩窄了原生语义。现在从实际执行入口按任务调用原生命令，以 [NixOS 技能](../modules/maintenance/nixos/SKILL.md)保留观察对象与结果范围的知识。`mcp-nixos` 继续查询 Nix 包、选项和输入，不代表当前运行状态。
 
+## 项目环境在 Pi 执行 Bash 时加载
+
+Pi 启动时清除继承的 `BASH_ENV`，避免项目环境加载失败使整个会话退出。Home 通过 Pi 的 `shellPath` 在发起 Bash 命令时接回现有 direnv 加载器：命令失败仍可在原会话修复。T3 自己启动的 shell 保留原有环境。
+
 ## 同仓管理，不等于整机接管
 
 maco 的磁盘、引导和系统由 dotnix 管理；DMIT 只需要维护已有服务。为了统一部署方式而把 VPS 改装成 NixOS，会把原本不打算接管的系统也纳入维护范围。因此两台主机共用[隧道地址](../modules/connectivity/maco-dmit/link.data.nix)，但各自部署。服务包在 maco 构建，不带凭据；DMIT 保留 Debian，沿用本机密钥。切换 maco 和[发布 DMIT 配置](../hosts/dmit/README.md)是两次独立操作。

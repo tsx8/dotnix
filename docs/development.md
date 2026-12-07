@@ -28,7 +28,9 @@ programs.codex = {
 
 项目环境以 `x86_64-linux` 为目标。宿主须有启用 flakes 的 Nix 和 Git；自动加载还需宿主提供 direnv 与 nix-direnv。开发工具由 `devShells.x86_64-linux.default` 按根 `flake.lock` 提供，不等同于宿主已安装的工具；在实际执行的 shell 中用 `command -v` 确认解析到的程序。
 
-首次使用或 `.envrc` 变更后，先审阅再运行 `direnv allow`。交互式 fish 和系统安装的 Pi 共用这份授权。Pi 的非登录 Bash 只在启动时加载环境，应把命令的工作目录设在仓库内，而不是启动后再 `cd` 过来。
+首次使用或 `.envrc` 变更后，先审阅再运行 `direnv allow .`。这是 direnv 的文件授权，Agent 可自行审阅并执行，无需另行请示。交互式 fish 和 Pi 的 Bash 工具共用这份授权。
+
+Pi 主进程不执行 `.envrc`；内置 Bash 工具与 `!` 命令才按执行目录加载 direnv。环境加载失败时只中止该命令，Pi 仍可读写文件并修正问题。应从仓库内启动需要 devShell 的 Bash，而不是在命令体内才 `cd` 过来。Agent 修改 `.envrc` 时可在同一个已启动的 Bash 中完成修改和授权，再用新 Bash 核对加载结果。
 
 仅在没有自动加载入口的会话里，为每条命令显式进入 devShell，例如：
 

@@ -40,7 +40,13 @@ let
   );
   # Compact at about contextWindow/e used tokens; reserve the rest of the model window.
   reserve = window: builtins.ceil (window * 0.63212055882855767);
+  piBash = pkgs.writeShellScript "pi-bash" ''
+    export DIRENV_CONFIG=/etc/direnv
+    export BASH_ENV="$DIRENV_CONFIG/bash-env"
+    exec ${lib.getExe pkgs.bashInteractive} "$@"
+  '';
   settings = {
+    shellPath = toString piBash;
     showCacheMissNotices = true;
     collapseChangelog = true;
     enableInstallTelemetry = false;

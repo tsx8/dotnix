@@ -26,19 +26,15 @@
       in
       {
         environment.systemPackages = [
-          (pkgs.writeShellScriptBin "pi" ''
-            export PATH="${
-              lib.makeBinPath [
-                pkgs.bash
-                pkgs.bun
-              ]
-            }:${shellEnvironment.path}:$PATH"
-            ${lib.concatStringsSep "\n" (
-              lib.mapAttrsToList (
-                name: value: "export ${name}=${lib.escapeShellArg value}"
-              ) shellEnvironment.login
-            )}
-            exec ${pi}/bin/pi "$@"
+          (pkgs.runCommand "pi-launcher" { nativeBuildInputs = [ pkgs.makeBinaryWrapper ]; } ''
+            makeWrapper ${lib.getExe pi} "$out/bin/pi" \
+              --unset BASH_ENV \
+              --prefix PATH : ${lib.escapeShellArg "${
+                lib.makeBinPath [
+                  pkgs.bash
+                  pkgs.bun
+                ]
+              }:${shellEnvironment.path}"}
           '')
         ];
       };
