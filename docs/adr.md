@@ -22,7 +22,7 @@ formatter、devShell 和检查配置服务于仓库，不是主机功能，由�
 
 ## Agent 复用 Pi 的原生活动上下文
 
-NixOS 功能贡献声明性文本，由 maco 桥接到独立 Agent 求值，Home 交给 Pi 原生 `appendSystem`。运行事实由 Pi 扩展在请求末尾临时补充，不另存逐轮快照。`session` 通过 Pi 的原生轮次边界修改活动投影，原始历史仍可回读。自动压缩使用 Pi 默认值或用户配置，不由模型窗口换算统一的 reserve。
+NixOS 功能贡献声明性文本，由 maco 桥接到独立 Agent 求值，Home 交给 Pi 原生 `appendSystem`。请求末尾的临时观测只描述 Pi 进程当前可见的事实，不另存逐轮快照；系统链接变化不等于进程重新加载，上下文估计按需查询。`session` 通过 Pi 的原生轮次边界修改活动投影，原始历史仍可回读。自动压缩使用 Pi 默认值或用户配置，不由模型窗口换算统一的 reserve。
 
 ## 项目环境在 Pi 执行 Bash 时加载
 

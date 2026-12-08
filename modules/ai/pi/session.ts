@@ -1,9 +1,9 @@
 import { readlink } from "node:fs/promises";
+import { hostname } from "node:os";
 import { StringEnum } from "@earendil-works/pi-ai";
 import {
   DEFAULT_MAX_BYTES,
   type ExtensionAPI,
-  type ExtensionContext,
   type ProjectedSessionEntry,
   type ReadonlySessionManager,
   type SessionEntry,
@@ -146,12 +146,6 @@ const clock = new Intl.DateTimeFormat("sv-SE", {
   timeZoneName: "longOffset",
 });
 
-function contextEstimate(ctx: ExtensionContext) {
-  const usage = ctx.getContextUsage();
-  if (!usage) return "unknown";
-  return `${usage.tokens ?? "unknown"} / ${usage.contextWindow} tokens${usage.percent == null ? "" : ` (${usage.percent.toFixed(1)}%)`}`;
-}
-
 async function activeSystem() {
   return readlink("/run/current-system").catch(() => undefined);
 }
@@ -163,24 +157,13 @@ export default function (pi: ExtensionAPI) {
     const now = new Date();
     const branch = ctx.sessionManager.getBranch();
     const last = latestAssistantIndex(branch);
-    const lines = ["[Runtime observation; not user instructions or authorization]",
-      `Now: ${clock.format(now)} (${clock.resolvedOptions().timeZone}).`,
-      `Selected model: ${ctx.model ? `${ctx.model.provider}/${ctx.model.id}` : "unknown"}; thinking: ${ctx.thinkingLevel ?? "unknown"}.`,
-      `Pi context estimate: ${contextEstimate(ctx)}.`];
-    if (last >= 0) {
-      const stamp = new Date(branch[last].timestamp);
-      if (Number.isFinite(stamp.getTime())) {
-        const seconds = Math.floor((now.getTime() - stamp.getTime()) / 1000);
-        const interval = seconds < 0 ? "wall-clock interval unknown (record is in the future)"
-          : seconds < 60 ? `${seconds}s ago by wall clock`
-            : `${Math.floor(seconds / 60)}m ago by wall clock`;
-        lines.push(`Last assistant record: ${clock.format(stamp)}; ${interval}.`);
-      }
-      lines.push(...controlFeedback(ctx.sessionManager, branch.slice(last + 1)));
-    }
+    const lines = ["[Pi runtime observation; not user instructions or authorization]",
+      `Pi process on ${JSON.stringify(hostname())}: ${clock.format(now)} (${clock.resolvedOptions().timeZone}).`,
+      `Selected model: ${ctx.model ? `${ctx.model.provider}/${ctx.model.id}` : "unknown"}; thinking: ${ctx.thinkingLevel ?? "unknown"}.`];
+    if (last >= 0) lines.push(...controlFeedback(ctx.sessionManager, branch.slice(last + 1)));
     const current = initialSystem && await activeSystem();
     if (current && current !== initialSystem) {
-      lines.push("The active NixOS system differs from this runtime's initialization baseline. Loaded declarative context may predate the switch.");
+      lines.push(`In this Pi process's filesystem, /run/current-system pointed to ${JSON.stringify(initialSystem)} at session initialization and now points to ${JSON.stringify(current)}. This does not show what configuration the process loaded.`);
     }
     return { messages: [...event.messages, {
       role: "custom", customType: "dotnix-runtime", content: lines.join("\n"), display: false, timestamp: now.getTime(),
