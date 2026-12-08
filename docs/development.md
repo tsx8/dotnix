@@ -26,7 +26,7 @@ programs.codex = {
 
 System 的稳定上下文由 [NixOS 文本选项](../lib/agent/nixos-context.nix)贡献，maco 将其交给 Agent；Pi Home 把结果并入原生 `APPEND_SYSTEM.md`。这是声明而非实时状态；受信仓库的 Pi prompt override 继续按原生规则生效，新配置需在 Pi 重载或新会话中读取。
 
-Pi 在每次模型请求时补充宿主时间、模型和上下文估计。`session` 可按需查看活动条目和用量，或在当前工具轮次结束后缩减历史工具结果、写入工作摘要。缩减不删除原始记录，模型应以新请求看到的原生结果为准。
+Pi 在每次模型请求时补充宿主时间、模型和上下文估计。`session.context` 可按需查看活动条目和用量，每页最多 24 条。`session.replace` 在当前工具轮次结束后替换历史工具结果的活动正文，通常用于精简；`session.checkpoint` 在同一边界写入工作摘要。原始记录仍可回读，是否生效以新请求看到的原生结果为准。
 
 ## 项目环境
 

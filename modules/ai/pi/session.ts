@@ -18,6 +18,7 @@ type Plan =
   | { action: "replace"; entryId: string; text: string }
   | { action: "checkpoint"; summary: string };
 
+const MAX_CONTEXT_ENTRIES = 24;
 const page = Type.Optional(Type.Integer({ minimum: 0 }));
 const parameters = Type.Object({
   action: StringEnum(["context", "read", "replace", "checkpoint"] as const),
@@ -120,7 +121,7 @@ function controlFeedback(manager: ReadonlySessionManager, tail: SessionEntry[]) 
       && object(entry.details)?.toolCallId === checkpoint.callId);
     if (!applied) return ["Checkpoint not confirmed in native history; other plans in that batch were not applied by this tool."];
     const outcome = active.has(applied.id)
-      ? `Checkpoint applied: ${applied.id}; the current tool round was retained.`
+      ? `Checkpoint recorded and active: ${applied.id}.`
       : `Checkpoint ${applied.id} was recorded but is no longer active.`;
     return [outcome, ...(batch.length > 1 ? ["Other plans in the same batch were superseded by the last checkpoint."] : [])];
   }
@@ -189,7 +190,7 @@ export default function (pi: ExtensionAPI) {
   pi.registerTool({
     name: "session",
     label: "Session context",
-    description: "Inspect or trim your active session context. context lists newest-first native entries with previews (offset/limit count entries) and session-wide usage. read takes entryId, optional original=true, and optional offset/limit in UTF-16 units; defaults to active content. replace takes entryId and text for a historical tool result; checkpoint takes a summary you write to replace earlier working context while keeping this entire tool round. Changes are queued until the native turn boundary. The last checkpoint in a round supersedes other plans in that round. Use these when history or context size affects the task, not as a mandatory step.",
+    description: `Inspect or manage your active session context. context lists newest-first native entries with previews and session-wide usage. offset/limit count entries, up to ${MAX_CONTEXT_ENTRIES} per page; use nextOffset to continue. read takes entryId, optional original=true, and optional offset/limit in UTF-16 units; defaults to active content. replace takes entryId and text to replace the active content of a historical tool result, typically to condense it. checkpoint takes a summary you write to replace earlier working context while keeping this entire tool round. Changes are queued until the native turn boundary. The last checkpoint in a round supersedes other plans in that round. Use these when history or context size affects the task, not as a mandatory step.`,
     parameters,
     exposure: "model-only",
     executionMode: "sequential",
@@ -198,7 +199,8 @@ export default function (pi: ExtensionAPI) {
       const offset = params.offset ?? 0;
       if (params.action === "context") {
         const active = sm.buildSessionProjection().entries.filter(({ messages }) => messages.length).reverse();
-        const entries = active.slice(offset, offset + Math.min(params.limit ?? 24, 100));
+        const limit = Math.min(params.limit ?? MAX_CONTEXT_ENTRIES, MAX_CONTEXT_ENTRIES);
+        const entries = active.slice(offset, offset + limit);
         const rows = entries.map(({ sourceEntry, messages }) => ({
           entryId: sourceEntry.id,
           roles: messages.map(({ role }) => role),
