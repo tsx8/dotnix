@@ -40,6 +40,8 @@ daeuniverse:
       upstream {
         # Bootstrap the proxy via campus DNS; send the public plaintext resolver through the tunnel.
         buaadns: 'udp://${campusDns}:53'
+        # Cloudflare answered faster than 8.8.8.8 from the node (30 probes each), so it carries foreign names.
+        cloudflaredns: 'tcp://1.1.1.1:53'
         googledns: 'tcp://8.8.8.8:53'
       }
 
@@ -48,11 +50,11 @@ daeuniverse:
           # DoH discovery bypasses split DNS; ECH hides the name used for routing.
           qtype(https) -> reject
           # Campus DNS returns forged addresses or NXDOMAIN for some foreign domains.
-          qname(geosite:geolocation-!cn) -> googledns
+          qname(geosite:geolocation-!cn) -> cloudflaredns
           fallback: buaadns
         }
         response {
-          upstream(googledns) -> accept
+          upstream(cloudflaredns) -> accept
           ip(geoip:private) && !qname(geosite:cn) -> googledns
           fallback: accept
         }
