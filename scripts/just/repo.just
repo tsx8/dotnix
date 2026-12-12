@@ -18,13 +18,14 @@ lint:
 check:
   @nix flake check --no-update-lock-file --no-write-lock-file
 
-[doc('Update registered non-flake package recipes and PiliPlus locks, then format source; do not activate the system.')]
+[doc('Update the T3 Code Nightly recipe and format source; do not activate the system.')]
 pkg-update:
   scripts/sh/update.sh pkg
 
-[doc('Update flake inputs and registered packages, sync PiliPlus locks, format and check source; do not activate the system.')]
+[doc('Update flake inputs and the T3 Code Nightly recipe, then format, lint, and check source; do not activate the system.')]
+[positional-arguments]
 update *inputs:
-  scripts/sh/update.sh all {{inputs}}
+  scripts/sh/update.sh all "$@"
 
 # Check broken symlinks, but not unstaged deletions still present in the index.
 _tracked-files PATTERN:

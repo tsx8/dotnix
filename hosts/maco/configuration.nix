@@ -49,10 +49,11 @@ in
     nixos.deepseekSearch
     nixos.t3code
     nixos.pi
-    nixos.agentShell
   ];
 
   networking.hostName = hostName;
+  # Linger serves the phone before KDE login and starts other user default.target units too.
+  users.users.${login}.linger = true;
   _module.args = {
     personalLogin = login;
     storageLayout = import ./disks.nix;

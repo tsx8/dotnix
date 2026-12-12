@@ -16,17 +16,17 @@ in
     };
 
   flake.modules.nixos.t3code =
-    { personalLogin, pkgs, ... }:
+    { pkgs, ... }:
     let
       t3Pkg = (packagesFor pkgs.stdenv.hostPlatform.system).t3code-nightly;
     in
     {
+      imports = [ config.flake.modules.nixos.projectEnvironment ];
+
       environment.systemPackages = [
         t3Pkg
         t3Pkg.desktop
       ];
-      # Linger serves the phone before KDE login and starts other user default.target units too.
-      users.users.${personalLogin}.linger = true;
     };
 
   flake.modules.homeManager.t3code =
@@ -39,10 +39,9 @@ in
     }:
     let
       t3Pkg = (packagesFor pkgs.stdenv.hostPlatform.system).t3code-nightly;
-      shellEnvironment = import ../shell-environment/environment.nix {
-        inherit lib;
-        inherit (osConfig) environment;
-        inherit (osConfig.security) wrapperDir;
+      inherit (import ../../project-environment/environment.nix) bashEnvEtc direnvVariables profilePath;
+      servicePath = profilePath {
+        inherit lib osConfig;
         homeDirectory = config.home.homeDirectory;
         stateHome = config.xdg.stateHome;
         userName = config.home.username;
@@ -54,27 +53,25 @@ in
         package = t3Pkg;
         mutableUserSettings = true;
         userSettings.enableProviderUpdateChecks = false;
-        server = {
-          enable = true;
-          extraArgs = [
-            "--lan"
-            "--port"
-            "3773"
-            "--no-browser"
-          ];
-        };
+        server.enable = true;
       };
 
       xdg.mimeApps.defaultApplications."x-scheme-handler/t3code" = "com.t3tools.T3Code.desktop";
 
+      assertions = [
+        {
+          assertion =
+            osConfig.programs.direnv.enable
+            && osConfig.programs.direnv.nix-direnv.enable
+            && (osConfig.environment.etc.${bashEnvEtc}.enable or false);
+          message = "The T3 user service requires dotnix projectEnvironment on NixOS (included by nixos.t3code).";
+        }
+      ];
+
+      # The user service can start before any login supplies the session environment.
       systemd.user.services.t3code.Service.Environment =
-        # With linger the unit starts at boot, before any login session: the
-        # PAM/session environment (DIRENV_CONFIG included) is only imported
-        # into the user manager at desktop login, and direnv never falls back
-        # to /etc/direnv on its own.
-        lib.mapAttrsToList (name: value: "${name}=${value}") shellEnvironment.login ++ [
-          "PATH=${shellEnvironment.path}"
-        ];
+        lib.mapAttrsToList (name: value: "${name}=${value}") direnvVariables
+        ++ [ "PATH=${servicePath}" ];
 
       home.activation.t3codeDesktopSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
         lib.hm.generators.mkImpureConfigMerger {

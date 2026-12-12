@@ -6,7 +6,11 @@
 
 ## 将 Agent 能力交给 Home
 
-提供者登记 `flake.modules.agent` 模块，用 `skills.<名>.source` 提供含 `SKILL.md` 的目录，用 `mcpServers.<名>` 提供 `command`、`args` 和 `env`。`env` 字符串是非秘密字面值；`env.<变量>.file` 是运行时读取的值文件的绝对路径，不传文件内容、Nix 路径值或 shell 命令。模型事实在[目录](../modules/ai/models.nix)，模型的去留、顺序和默认项在[主机组合](../hosts/maco/agent.nix)。Pi 的 MCP 超时和曝光不属于连接，修改[Pi 策略](../modules/ai/pi/mcp-policy.data.nix)。
+提供者登记 `flake.modules.agent` 模块，用 `skills.<名>.source` 提供含 `SKILL.md` 的目录，用 `mcpServers.<名>` 提供 `command`、`args` 和 `env`。`env` 字符串是非秘密字面值；`env.<变量>.file` 是运行时读取的值文件的绝对路径，不传文件内容、Nix 路径值或 shell 命令。模型的期望窗口在[目录](../modules/ai/models.nix)，模型的去留、顺序和默认项在[主机组合](../hosts/maco/agent.nix)。
+
+[Pi 策略表](../modules/ai/pi/mcp-policy.data.nix)的键就是 Pi 选用的 MCP。只给其他客户端的连接不要在这里登记。每项必须指向 Agent 已有的连接并显式写 `toolExposure`（`{ }` 隐藏全部工具），可选 `description` 和 `timeout`，不能改写连接。要从 Agent 移除 Pi 正在使用的连接，同步移除对应策略。
+
+撤掉策略后，下次运行 Pi 的 Home 合并时，未改动且由 dotnix 创建的条目会被删除。首次纳管前就存在的同名项、检测到用户修改的项和证据不足的项一律保留；能识别为撤下的项会按名称提示。首次升级前已撤下的旧项可能没有记录，需自行核对，旧 store 路径在垃圾回收后可能失效。Pi 支持保留顶层 `_dotnixMcp`，编辑器 schema 可能提示未知字段。停用整个 Pi 模块不会执行清理。
 
 Home 模块直接接收已求值的 `agent`。例如，只把 Nix 查询交给一个使用系统 Codex 的 Home，不用修改提供者：
 
@@ -28,13 +32,19 @@ System 的稳定上下文由 [NixOS 文本选项](../lib/agent/nixos-context.nix
 
 Pi 在模型请求时补充本进程观察到的主机名、墙上时钟和选中的模型。若当前进程看到的 `/run/current-system` 链接与会话初始化时不同，会同时报告两个目标；链接变化不证明进程加载了哪一份配置。工作目录沿用 Pi 原生上下文；`session.context` 可按需检查活动条目、上下文估计和用量，每页最多 24 条。`session.replace` 在当前工具轮次结束后替换历史工具结果的活动正文，通常用于精简；`session.checkpoint` 在同一边界写入工作摘要。原始记录仍可回读，是否生效以新请求看到的原生结果为准。
 
+## 核对 Pi 模型
+
+`just repo check` 会用锁定的 Pi 在隔离环境离线校验[绑定快照](../modules/ai/pi/model-catalog.json)中的精确 ID 和内建窗口，不使用登录信息。单独核对用 `nix run --no-update-lock-file --no-write-lock-file .#pi-model-catalog -- check`。
+
+升级后有差异时，用 `nix run --no-update-lock-file --no-write-lock-file .#pi-model-catalog -- print` 查看候选 JSON；在 `print` 后追加 `PROVIDER/ID` 可加入新绑定。先输出到临时文件，审阅后再替换，**不要重定向到原快照**，命令本身要读取它。若上游删了 ID，先移除失效的快照键，核对主机选择和模型目录，再重新生成；新增绑定本身不会启用模型。
+
 ## 项目环境
 
 项目环境以 `x86_64-linux` 为目标。宿主须有启用 flakes 的 Nix 和 Git；自动加载还需宿主提供 direnv 与 nix-direnv。开发工具由 `devShells.x86_64-linux.default` 按根 `flake.lock` 提供，不等同于宿主已安装的工具；在实际执行的 shell 中用 `command -v` 确认解析到的程序。
 
 首次使用或 `.envrc` 变更后，先审阅再运行 `direnv allow .`。这是 direnv 的文件授权，Agent 可自行审阅并执行，无需另行请示。交互式 fish 和 Pi 的 Bash 工具共用这份授权。
 
-Pi 主进程不执行 `.envrc`；内置 Bash 工具与 `!` 命令才按执行目录加载 direnv。环境加载失败时只中止该命令，Pi 仍可读写文件并修正问题。应从仓库内启动需要 devShell 的 Bash，而不是在命令体内才 `cd` 过来。Agent 修改 `.envrc` 时可在同一个已启动的 Bash 中完成修改和授权，再用新 Bash 核对加载结果。
+[项目环境模块](../modules/project-environment/default.nix)由 NixOS 的 Pi、T3 和终端模块各自引入。单独选用 Pi 的 Home 配置时，运行主机仍须提供 `/etc/direnv/bash-env` 和 `/etc/direnv/direnvrc`，缺失时 Bash 命令会失败。Pi 主进程不执行 `.envrc`；内置 Bash 工具与 `!` 命令才按执行目录加载 direnv。环境加载失败时只中止该命令，Pi 仍可读写文件并修正问题。应从仓库内启动需要 devShell 的 Bash，而不是在命令体内才 `cd` 过来。Agent 修改 `.envrc` 时可在同一个已启动的 Bash 中完成修改和授权，再用新 Bash 核对加载结果。
 
 仅在没有自动加载入口的会话里，为每条命令显式进入 devShell，例如：
 
@@ -67,7 +77,9 @@ lint 按文件核对已审阅的源码注释。删注释时清理失效指纹；
 
 - 先取得针对 **maco 宿主**的激活批准。只临时激活、不改默认启动项时用 `just os test`；要同时更改默认启动项才用 `just os switch [label]`。`os test` 和 `os switch` 都不隐式运行仓库检查；应用前按变更影响取得或复用仍适用的结果。回滚系统代不会还原程序已合并写入的用户文件。
 - switch 的默认 label 是工作树 Git tree hash 的前 12 位，不是提交号或闭包哈希。计算时不要并行修改工作树。
-- `just repo update [输入名…]` 更新指定输入（不指定则更新全部），然后更新[登记包](../scripts/package-updates.list)、同步 PiliPlus 锁，运行 fmt、lint 和 check。`just repo pkg-update` 只做包更新、PiliPlus 锁同步和格式化。登记表为每个包指定一份可写配方。单包更新在副本运行；只有该文件的普通修改才会带回，出现新增、删除、改名或越界改动时该次不回写。PiliPlus 的两个 JSON 锁由独立步骤管理。整轮不是事务，失败后看输出的日志，已成功的步骤不会撤销。
+- `just repo update [输入名…]` 更新指定的 flake 输入（不指定则更新全部），再更新 T3 Code Nightly，依次运行 fmt、lint 和 check。`just repo pkg-update` 只更新 Nightly 并格式化。遇到失败即停止，按输出查阅日志；已完成的步骤不会撤销。
+- Nightly 更新器从 GitHub 最近 100 个发布中选取版本最高的匹配项。标签相同时跳过预取，候选不是严格更新的版本时拒绝替换。更新时只允许从副本带回 [release.nix](../modules/ai/t3code/release.nix) 的普通修改。候选包必须能求值，版本、标签和源码哈希须通过核验；副本出现其他文件变化或回写前发现原配方有改动时会停止。更新期间不要并行编辑配方。
+- PiliPlus 随 `nixpkgs` 更新。[Simple Live](../modules/desktop/simple-live/package.nix) 从锁定源码的 `pubspec.yaml` 取版本，构建时核对 Flutter 产物。源码更新后如依赖有变化，另行核对项目内的依赖锁和 Git 哈希。
 
 <a id="overlay-impact"></a>
 

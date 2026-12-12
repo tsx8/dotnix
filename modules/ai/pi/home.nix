@@ -9,16 +9,7 @@ let
   cfg = config.programs.pi-coding-agent;
   json = pkgs.formats.json { };
   nativeId = m: "${m.provider}/${m.id}";
-  # Compare against the bundled Pi catalog, not the desired window; recheck these values on a Pi update.
-  catalogWindows = {
-    deepseek.deepseek-flash = 1000000;
-    google.gemini-4-hydrogen = 1048576;
-    google.gemini-4-neon = 1048576;
-    openai."gpt-6.3-astra" = 272000;
-    openai."gpt-6.2-sol" = 272000;
-    zai-coding-cn."glm-5.3-flash" = 1000000;
-    zai-coding-cn."glm-5.4" = 1000000;
-  };
+  catalogWindows = lib.importJSON ./model-catalog.json;
   select =
     key:
     let
@@ -38,9 +29,14 @@ let
   overrides = lib.groupBy (m: m.provider) (
     builtins.filter (m: catalogWindows.${m.provider}.${m.id} != m.contextWindow) selected
   );
+  inherit (import ../../project-environment/environment.nix) direnvVariables;
   piBash = pkgs.writeShellScript "pi-bash" ''
-    export DIRENV_CONFIG=/etc/direnv
-    export BASH_ENV="$DIRENV_CONFIG/bash-env"
+    ${lib.toShellVars direnvVariables}
+    if [[ ! -r $BASH_ENV || ! -r $DIRENV_CONFIG/direnvrc ]]; then
+      printf 'Pi Bash requires %s and %s/direnvrc (dotnix projectEnvironment).\n' "$BASH_ENV" "$DIRENV_CONFIG" >&2
+      exit 1
+    fi
+    export BASH_ENV DIRENV_CONFIG
     exec ${lib.getExe pkgs.bashInteractive} "$@"
   '';
   settings = {
@@ -65,18 +61,37 @@ let
   };
 
   policies = import ./mcp-policy.data.nix;
-  namespaces = map (lib.replaceStrings [ "-" ] [ "_" ]) (builtins.attrNames agent.mcpServers);
+  namespaces = map (lib.replaceStrings [ "-" ] [ "_" ]) (builtins.attrNames policies);
   # Pi expands $NAME and executes a leading !; $$ and $! encode literal characters.
-  encodeEnv =
+  encodeLiteral =
     _: value:
-    if builtins.isString value then
-      lib.replaceStrings [ "$" "!" ] [ "$$" "$!" ] value
-    else
-      "!${pkgs.coreutils}/bin/cat ${lib.escapeShellArg value.file}";
+    if builtins.isString value then lib.replaceStrings [ "$" "!" ] [ "$$" "$!" ] value else value;
   servers = lib.mapAttrs (
-    name: server:
+    name: policy:
+    let
+      server =
+        agent.mcpServers.${name} or (throw "Pi MCP policy selects undeclared connection '${name}'.");
+      unsupported = lib.subtractLists [ "description" "timeout" "toolExposure" ] (
+        builtins.attrNames policy
+      );
+      validExposures = lib.all (
+        mode:
+        lib.elem mode [
+          "hidden"
+          "codemode"
+          "deferred"
+          "direct"
+        ]
+      ) (builtins.attrValues policy.toolExposure);
+    in
     if builtins.match "[a-zA-Z0-9_-]+" name == null then
       throw "Invalid Pi MCP server name '${name}'."
+    else if unsupported != [ ] then
+      throw "Unsupported Pi MCP policy fields for '${name}': ${lib.concatStringsSep ", " unsupported}."
+    else if !(policy ? toolExposure) || !builtins.isAttrs policy.toolExposure then
+      throw "Pi needs an explicit toolExposure mapping for MCP server '${name}'."
+    else if !validExposures then
+      throw "Invalid Pi MCP tool exposure for server '${name}'."
     else if lib.any (s: s == "~" || lib.hasPrefix "~/" s) ([ server.command ] ++ server.args) then
       throw "Pi would expand a literal home-relative command or argument on MCP server '${name}'."
     else
@@ -84,11 +99,24 @@ let
         inherit (server) command args;
         exposure = "hidden";
       }
-      // lib.optionalAttrs (server.env != { }) { env = lib.mapAttrs encodeEnv server.env; }
-      // (policies.${name}
-        or (throw "Pi needs an explicit tool exposure policy for MCP server '${name}'.")
-      )
-  ) agent.mcpServers;
+      // lib.optionalAttrs (server.env != { }) {
+        env = lib.hm.mcp.renderEnv (path: "!${pkgs.coreutils}/bin/cat ${lib.escapeShellArg path}") (
+          lib.mapAttrs encodeLiteral server.env
+        );
+      }
+      // policy
+  ) policies;
+  mcpDeclarations = json.generate "pi-declared-mcp.json" {
+    revisions = lib.mapAttrs (_: server: builtins.hashString "sha256" (builtins.toJSON server)) servers;
+    mcpServers = servers;
+  };
+  readMcpConfig = pkgs.writeShellScript "pi-read-mcp-config" ''
+    previous="''${1:+$1/pi-declared-mcp.json}"
+    if [[ ! -r "$previous" ]]; then
+      previous=/dev/null
+    fi
+    exec ${lib.getExe pkgs.jaq} -c --slurpfile previous "$previous" '{config: ., previous: $previous[0]}' "$2"
+  '';
   managedConfigs = [
     {
       name = "settings.json";
@@ -102,18 +130,10 @@ let
     }
     {
       name = "mcp.json";
-      static = json.generate "pi-declared-mcp.json" { mcpServers = servers; };
-      jqOperation = ''
-        ($dynamic * $static)
-        | .mcpServers |= with_entries(
-          $static.mcpServers[.key] as $server
-          | if $server == null then .
-            elif (.value | has("url") or has("headers") or has("auth") or has("oauth") or (has("type") and .type != "stdio"))
-            then error("Pi MCP server '\(.key)' has transport settings incompatible with declared stdio")
-            else .value.toolExposure = $server.toolExposure
-            end
-        )
-      '';
+      static = mcpDeclarations;
+      empty = ''{"config":{}}'';
+      reader = "${readMcpConfig} \"\${oldGenPath:-}\"";
+      jqOperation = builtins.readFile ./merge-mcp.jq;
     }
   ];
 in
@@ -150,16 +170,21 @@ in
 
   home.file."${cfg.configDir}/extensions/session.ts".source = ./session.ts;
 
+  home.extraBuilderCommands = ''
+    ln -s ${mcpDeclarations} "$out/pi-declared-mcp.json"
+  '';
+
   home.activation.piSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] (
     lib.concatMapStrings (entry: ''
       ${lib.hm.generators.mkImpureConfigMerger {
         inherit pkgs;
         format = "json";
-        empty = "{}";
+        empty = entry.empty or "{}";
         inherit (entry) jqOperation;
         path = "${cfg.configDir}/${entry.name}";
         staticSettings = entry.static;
         mode = "600";
+        reader = entry.reader or null;
       }}
     '') managedConfigs
   );

@@ -6,16 +6,35 @@
   alsa-lib,
   makeDesktopItem,
   copyDesktopItems,
+  jq,
   appSrc,
 }:
-
+let
+  appDir = "simple_live_app";
+  pubspec = builtins.readFile (appSrc + "/${appDir}/pubspec.yaml");
+  versionLines = builtins.filter (line: builtins.match "version[[:blank:]]*:.*" line != null) (
+    lib.splitString "\n" pubspec
+  );
+  versionParts =
+    if builtins.length versionLines == 1 then
+      builtins.match "version:[[:blank:]]+([0-9]+\\.[0-9]+\\.[0-9]+)\\+([0-9]+)" (
+        builtins.head versionLines
+      )
+    else
+      null;
+  version =
+    if versionParts == null then
+      throw "simple-live-app: expected one top-level 'version: X.Y.Z+BUILD' line in ${appDir}/pubspec.yaml"
+    else
+      builtins.elemAt versionParts 0;
+  buildNumber = builtins.elemAt versionParts 1;
+in
 flutter347.buildFlutterApplication {
   pname = "simple-live-app";
-  # Upstream no longer tags releases; keep the display version in sync with the pinned pubspec.
-  version = "1.11.7";
+  inherit version;
 
   src = appSrc;
-  sourceRoot = "source/simple_live_app";
+  sourceRoot = "source/${appDir}";
   pubspecLock = lib.importJSON ./pubspec.lock.json;
   gitHashes = {
     dart_quickjs = "sha256-pG/ilzlQdWhR4oWBKFkjsRWLOgajhiZFdseT99uDhW8=";
@@ -45,11 +64,20 @@ flutter347.buildFlutterApplication {
   ];
 
   postInstall = ''
-    install -Dm644 assets/logo.png $out/share/icons/simple-live-app.png
+    if ! ${lib.getExe jq} -e --arg version '${version}' --arg build '${buildNumber}' \
+      '.version == $version and .build_number == $build' \
+      "$out/app/simple-live-app/data/flutter_assets/version.json" >/dev/null; then
+      echo 'simple-live-app: Flutter bundle version does not match pubspec.yaml (${version}+${buildNumber})' >&2
+      exit 1
+    fi
+    install -Dm644 assets/logo.png "$out/share/icons/simple-live-app.png"
   '';
-  extraWrapProgramArgs = ''
-    --prefix LD_LIBRARY_PATH : $out/app/simple-live-app/lib
-  '';
+  extraWrapProgramArgs = [
+    "--prefix"
+    "LD_LIBRARY_PATH"
+    ":"
+    "${placeholder "out"}/app/simple-live-app/lib"
+  ];
 
   meta = {
     description = "Multi-platform live streaming client";

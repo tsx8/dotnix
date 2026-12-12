@@ -6,13 +6,13 @@
     ./ai/obelisk.nix
     ./ai/pi
     ./ai/rea
-    ./ai/shell-environment
     ./ai/t3code
     ./campus
     ./connectivity
     ./desktop
     ./gaming/steam.nix
     ./gaming/zerotier
+    ./project-environment
     ./storage
     ./terminal/git.nix
     ./terminal/kitty.nix

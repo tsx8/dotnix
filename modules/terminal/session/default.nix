@@ -1,13 +1,10 @@
+{ config, ... }:
 {
   flake.modules.nixos.terminalSession = { personalLogin, pkgs, ... }: {
-    programs.fish.enable = true;
-    programs.direnv = {
-      enable = true;
-      nix-direnv.enable = true;
-    };
+    imports = [ config.flake.modules.nixos.projectEnvironment ];
 
+    programs.fish.enable = true;
     users.users.${personalLogin}.shell = pkgs.fish;
-    # Pi needs wl-copy in Wayland sessions.
     environment.systemPackages = with pkgs; [
       curl
       wget
@@ -15,7 +12,6 @@
       fd
       ripgrep
       tmux
-      wl-clipboard
     ];
   };
   flake.modules.homeManager.terminalSession = {

@@ -17,6 +17,13 @@ homeManager:
     homeManager.pi
   ];
 
+  programs.t3code.server.extraArgs = [
+    "--lan"
+    "--port"
+    "3773"
+    "--no-browser"
+  ];
+
   programs.t3code.userSettings.providerInstances = {
     pi = {
       driver = "pi";

@@ -1,14 +1,18 @@
-{ inputs, ... }:
 {
   perSystem =
-    { pkgs, config, ... }:
+    {
+      pkgs,
+      config,
+      inputs',
+      ...
+    }:
     let
       # A Python interpreter or application listed directly exports its site-packages as PYTHONPATH.
       python = pkgs.writeShellScriptBin "python3" ''
         exec ${pkgs.python3}/bin/python3 "$@"
       '';
       nixUpdate = pkgs.writeShellScriptBin "nix-update" ''
-        exec ${inputs.nix-update.packages.${pkgs.system}.nix-update}/bin/nix-update "$@"
+        exec ${inputs'.nix-update.packages.nix-update}/bin/nix-update "$@"
       '';
       lintPython = pkgs.python3.withPackages (ps: [
         ps.pygments
@@ -28,9 +32,7 @@
 
           pkgs.curl
           pkgs.jq
-          pkgs.yq-go
           python
-          pkgs.nix-prefetch-git
 
           pkgs.nixfmt-tree
           pkgs.nixf-diagnose

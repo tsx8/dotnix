@@ -19,7 +19,7 @@ LANGUAGES = {
     ".nix": "nix", ".sh": "bash", ".envrc": "bash", ".py": "python",
     ".lua": "lua", ".yaml": "yaml", ".toml": "toml", ".h": "cpp", ".cpp": "cpp",
     "justfile": "bash", ".just": "bash", ".patch": "patch",
-    ".gitignore": "line", ".gitattributes": "line", "scripts/package-updates.list": "registry",
+    ".gitignore": "line", ".gitattributes": "line", ".jq": "jq", ".ts": "typescript",
 }
 DIRECTIVE = re.compile(r"#\s*shellcheck\s+(?:(?:shell|disable|enable|source|source-path|external-sources|extended-analysis)=\S+\s*)+")
 NIX_STRING = re.compile(r"^([^\n]*)''\n(.*?)^[ \t]*''(?=[;)+,\s]|\Z)", re.M | re.S)
@@ -42,9 +42,9 @@ def is_comment(token):
 
 
 def comments(source, lang):
-    if lang in {"line", "registry"}:
+    if lang in {"line", "jq"}:
         for n, line in enumerate(source.splitlines(), 1):
-            if (line.lstrip() if lang == "registry" else line).startswith("#"):
+            if (line.lstrip() if lang == "jq" else line).startswith("#"):
                 yield n, line.strip()
         return
     lexer = BashWordHashLexer() if lang == "bash" else get_lexer_by_name(lang)

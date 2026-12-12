@@ -1,13 +1,15 @@
 .gitattributes	342783d3bd3f41bb
 flake.nix	cc05d2890a82beaa
-hosts/maco/configuration.nix	8c3edf9bafd3eb67
+hosts/maco/configuration.nix	8c3edf9bafd3eb67	f1c9ce15bcd01c5d
 hosts/maco/home.nix	c8deb19dd36d11a4
-modules/ai/shell-environment/bash-env.sh	593af9881fcf5f75	e7e980ec53d5c56a
-modules/ai/shell-environment/default.nix	92649038574618f8
-modules/ai/pi/home.nix	2da18a87e4da5a4a	dca9e78fafb7b9b3
+modules/project-environment/bash-env.sh	593af9881fcf5f75	e7e980ec53d5c56a
+modules/ai/pi/home.nix	dca9e78fafb7b9b3
+modules/ai/pi/mcp-policy.data.nix	00ed444bffb2e14a
+modules/ai/pi/merge-mcp.jq	0c2591c0e27c5f24	f34ea6fa8ea66216	4051afee49c17167
+modules/ai/pi/model-catalog.sh	7c611f3a4edf5277
 modules/ai/models.nix	e61c7d8e2252afbc
 modules/ai/nix-lookup.nix	53ba77ce10d63c99
-modules/ai/t3code/default.nix	f1c9ce15bcd01c5d	71253a4d3b90f68b	eba2eef475960db3	86fa4ec76620104e	8a7ea60b805105ab
+modules/ai/t3code/default.nix	b22739e7b4111b49
 modules/ai/rea/default.nix	4366d99fd605f159	a4a45f53e7611702
 hosts/maco/base.nix	2bb30deffd55aded	2e0330433897023f	3a9a306cb0b2c3c9
 hosts/maco/identity.nix	2e1fc2374f50e133	4ec7de1e127d88b2
@@ -16,6 +18,7 @@ hosts/maco/network.nix	d28bb94e54214fef	2f42ae405d4f2e2c
 modules/storage/backup/backup.py	15e8b2bb0d1426b7	4102c95e3289642f	e9492e68e1551f39
 modules/storage/default.nix	8bf23aaac927be32
 project/default.nix	49f134b9fea7f6ff
+modules/desktop/default.nix	bf7dc32942df260e
 modules/desktop/chrome.nix	7cd82cf1b60a56df	07901be59c4b4867
 modules/desktop/mime-apps.nix	69b313f572ffaa33	866bb322f8a6a467
 modules/terminal/kitty.nix	be766ee3a6be5bc9
@@ -26,15 +29,11 @@ modules/desktop/input-method/rime_frost.custom.yaml	40c9b122ed5018a6	85297c50b66
 modules/desktop/keyboard.nix	17c88790be6e9256	a34d43cea6f568ff	e82f072c3bbb8bd7	08228da7ec717d0e
 modules/desktop/session.nix	3f367982b0fa3b50	8e88c93ac94982ae
 modules/gaming/zerotier/default.nix	2836421489956cb1	de593d122f0401a7
-modules/terminal/session/default.nix	14a7f593c23c65e0	6fc9d4aaf63e63f6	91e8ca9689a2edf9	9769c87035afb900	dce63e0fcbed1f25
+modules/terminal/session/default.nix	14a7f593c23c65e0	6fc9d4aaf63e63f6	9769c87035afb900	dce63e0fcbed1f25
 modules/terminal/session/tmux-auto.sh	1feb73f275f1db3e	8e64016c306dd1cd	f1f08851789535ef
 modules/ai/deepseek-search/server.py	213511da84249dd8
-modules/desktop/piliplus/package.nix	30af79415e173150	6faf1197a0c106bb	f187a626f6470f70
 modules/ai/rea/package.nix	e9d607f8199da84d	7d5bb74d9765671b
-modules/desktop/simple-live/package.nix	e177c88da6895a8c
 modules/ai/t3code/package.nix	6e4d85e4b70a0c7c	691c2e1616fc4452	d3a8e32fe7c6bebc
-scripts/package-updates.list	1b51dde0ced8ae86
 scripts/just/repo.just	f1434e4a54dd36b1
 scripts/sh/disk.sh	b4053f694478cbca
-scripts/sh/sync-piliplus-locks.sh	8bfbfab3f4a68d37	a19fb3d7d4f7d48c	a4c67f69f705c751
-scripts/sh/update.sh	6b2a8b4f6baed7c2	eb1935f9353c3914	98075c73980d3f02	467308295bb102be	793c2c4b1765418c	b5ad123494728969	cdabb43b6cdb9719
+scripts/sh/update.sh	d42f5ffc7cfcf544	6b2a8b4f6baed7c2	2bb95b142226a9b0	59b19b57b0fa20f4	d74d106f7897758b	3ed2ee83e5eef761	665599e7a7f2457a

@@ -1,4 +1,5 @@
 {
+  # Only connections named here are rendered for Pi; an empty toolExposure keeps all tools hidden.
   mcp-deepseek-search = {
     description = "Web search and webpage fetching through the DeepSeek Search & Fetch APIs.";
     toolExposure = {

@@ -12,9 +12,11 @@ formatter、devShell 和检查配置服务于仓库，不是主机功能，由�
 
 ## Agent 声明能力，Home 配置使用它的软件
 
-原先只有加载 Pi 模块才能解释 MCP 声明，独立求值的结果也是 Pi 的 JSON。现在功能贡献的是技能目录、stdio 连接、模型和提供商。[Agent 求值器](../lib/agent/eval.nix)按原生模块规则组合并检查断言，直接返回[能力数据](../lib/agent/options.nix)，不安装程序、不生成客户端配置。[maco 的 Agent 组合](../hosts/maco/agent.nix)选择能力、模型顺序与默认模型；目录里登记了某个模型，并不代表客户端已选用它。提供商未声明协议或端点时，访问方式交给客户端已有的接入；这不证明账户有权限或远端模型可用。
+[Agent 求值器](../lib/agent/eval.nix)只返回[六项公共数据](../lib/agent/options.nix)：`context`、`skills`、`mcpServers`、`providers`、`models` 和 `modelSelection`。它检查所有公共事实及断言，技能只检查来源路径，不展开构建配方。新增内部选项不会改变 Home 接口。[maco 的 Agent 组合](../hosts/maco/agent.nix)选择能力、模型顺序与默认模型；目录里登记了某个模型，并不代表客户端已选用它。提供商未声明协议或端点时，访问方式交给客户端已有的接入；这不证明账户有权限或远端模型可用。
 
-[Home](../hosts/maco/home.nix) 将共享技能逐个链接到 `.agents/skills`。[Pi 的 Home 模块](../modules/ai/pi/home.nix)解释上下文窗口、[工具曝光策略](../modules/ai/pi/mcp-policy.data.nix)和运行时文件引用。Pi 的 `enabledModels` 也接受模糊匹配，所以生成配置时只映射锁定版本目录中的精确 ID，所需窗口与内建值不同时才写覆盖。升级 Pi 时需核对其内建窗口。选中的接入或曝光策略无法映射时求值报错，不在生成阶段替换模型或开放新工具；这不控制 Pi 运行时的目录刷新、鉴权或跨提供商回退。T3 仍由 maco 指定后端，不把其驱动当成模型提供商。当前没有需要共享的插件或通用指令，不登记空类别，也不再引入产品适配层。
+[Home](../hosts/maco/home.nix) 将共享技能逐个链接到 `.agents/skills`。各客户端独立选用 MCP；[Pi](../modules/ai/pi/home.nix) 只校验和转换[策略表](../modules/ai/pi/mcp-policy.data.nix)点名的连接，避免另一个客户端的命名或参数约束影响 Pi。共享连接不授予工具权限。
+
+Pi 的 `enabledModels` 接受模糊匹配，因此只允许精确绑定；主机选择无法映射时直接报错。普通求值只读[内建目录快照](../modules/ai/pi/model-catalog.json)，只有期望窗口不同才覆盖。由锁定的 Pi 离线[核对快照](development.md#核对-pi-模型)，避免为了取上游事实而在求值中构建或运行 Pi。这不控制运行时的目录刷新、鉴权或跨提供商回退。T3 仍由 maco 指定后端，不把其驱动当成模型提供商。当前没有需要共享的插件或通用指令，不登记空类别，也不再引入产品适配层。
 
 ## 在实际执行入口按需观测
 
@@ -26,7 +28,7 @@ NixOS 功能贡献声明性文本，由 maco 桥接到独立 Agent 求值，Home
 
 ## 项目环境在 Pi 执行 Bash 时加载
 
-Pi 启动时清除继承的 `BASH_ENV`，避免项目环境加载失败使整个会话退出。Home 通过 Pi 的 `shellPath` 在发起 Bash 命令时接回现有 direnv 加载器：命令失败仍可在原会话修复。T3 自己启动的 shell 保留原有环境。
+终端、Pi 和 T3 都直接依赖[项目环境](../modules/project-environment/default.nix)，共用 NixOS 的 direnv、nix-direnv 和非交互 Bash 加载器。使用 Agent 不必同时选用 Fish 或 tmux。Pi 启动时清除继承的 `BASH_ENV`，避免项目环境加载失败使整个会话退出。Home 通过 Pi 的 `shellPath` 在发起 Bash 命令时接回现有 direnv 加载器：命令失败仍可在原会话修复。T3 自己启动的 shell 保留原有环境。
 
 ## 同仓管理，不等于整机接管
 
@@ -34,15 +36,19 @@ maco 的磁盘、引导和系统由 dotnix 管理；DMIT 只需要维护已有�
 
 ## 桌面和手机共用一个 T3 服务
 
-用户需要在手机上接着桌面的线程工作，而不是得到一份独立的会话列表。因此两个客户端连接 maco 上的同一个 [T3 用户服务](../modules/ai/t3code/default.nix)，桌面不另起服务器。为使手机在 KDE 登录前也能连接，服务随用户管理器启动，不依赖桌面会话提供工具路径。热点设备无需 VPN 即可配对，代价是[配对入口也对校园网可达](../hosts/maco/README.md#首次启动后)。
+用户需要在手机上接着桌面的线程工作，而不是得到一份独立的会话列表。因此两个客户端连接 maco 上的同一个 [T3 用户服务](../modules/ai/t3code/default.nix)，桌面不另起服务器。由 [maco](../hosts/maco/configuration.nix) 决定是否在登录前启动用户管理器，[主机 Home](../hosts/maco/home.nix) 选择监听范围和端口，不让其他主机仅因安装 T3 就启用 linger 或开放局域网访问。服务不依赖桌面会话提供工具路径。热点设备无需 VPN 即可配对，代价是[配对入口也对校园网可达](../hosts/maco/README.md#首次启动后)。
 
 ## 应用要写回的设置按字段管理
 
-Pi、T3 和 Zed 都会写回设置。整份文件链接到 Nix store 会阻止写入，只在首次复制又会让后续声明失效。因此 Home Manager 在激活时合并受管字段，其余设置留给应用。可写不等于放弃管理：例如 [Pi 的 `enabledModels`](../modules/ai/pi/home.nix) 仍来自主机选择。撤下默认模型或清空选择时，移除相应的受管设置，让 Pi 回到自身默认；空选择不是禁止访问模型。对仍在声明的 MCP 连接，命令、参数与工具曝光以声明为准，用户的 `enabled` 和其他不冲突字段保留；若现有同名条目含冲突的 HTTP 设置，停止合并并保留该文件，需先处理同名冲突。取消选择某个 MCP 连接只会停止声明；原有服务器条目不会自动删除，其中的旧 store 路径可能在垃圾回收后失效。回滚系统代也不会还原用户文件以前的内容。
+Pi、T3 和 Zed 都会写回设置。整份文件链接到 Nix store 会阻止写入，只在首次复制又会让后续声明失效。因此 Home Manager 在激活时合并受管字段，其余设置留给应用。可写不等于放弃管理：例如 [Pi 的 `enabledModels`](../modules/ai/pi/home.nix) 仍来自主机选择。撤下默认模型或清空选择时，移除相应的受管设置，让 Pi 回到自身默认；空选择不是禁止访问模型。回滚系统代不会还原用户文件以前的内容。
+
+Pi 的 [MCP 合并](../modules/ai/pi/merge-mcp.jq)区分「管理字段」和「拥有整条连接」。保留用户的 `enabled` 等非冲突字段，声明的命令、参数与曝光优先；同名 HTTP 配置与 stdio 冲突时中止，不改写 `mcp.json`。不能仅凭名称或 store 路径判定所有权：文件内的 `_dotnixMcp` 只记声明指纹或保留标记，完整声明随 Home Manager 代保存。再次激活能识别上一代和已写入的本代，只有能够证明由 dotnix 创建且未改动的条目才允许整条替换或删除。[撤销及迁移规则](development.md#将-agent-能力交给-home)。
 
 ## 包更新与构建、运行验证分开
 
-版本号可以变而源码不变，能求值的包也可能构建失败。[包更新步骤](../scripts/sh/update.sh)负责更新固定输入，并在版本变化时核对源码引用是否随之改变，不为每个候选包重复整套构建和运行测试。变更的包仍要[单独验证](development.md#验证要求)：用构建产物证明包能生成，用实际运行证明它能完成任务。
+优先复用锁定软件包。PiliPlus 只在[应用包装](../modules/desktop/default.nix)中补齐 WebKitGTK 的 GIO TLS 后端和上游桌面协议入口，不为单个应用改变整个会话。T3 需要 Nightly、分离的服务与桌面输出及桌面截图辅助程序，继续复用 `llm-agents` 的[构建配方](../modules/ai/t3code/package.nix)。只剩这一项独立更新需求，不维护通用包登记表。
+
+版本号可以变而源码不变，能求值的包也可能构建失败。[更新脚本](../scripts/sh/update.sh)在回写前核对候选版本、源码标签和哈希，不替代构建和运行测试。变更的包仍要[单独验证](development.md#验证要求)：用构建产物证明包能生成，用实际运行证明它能完成任务。
 
 ## 注释按内容审阅，不按总行数分配额度
 
