@@ -14,7 +14,7 @@ let
     deepseek.deepseek-flash = 1000000;
     google.gemini-4-hydrogen = 1048576;
     google.gemini-4-neon = 1048576;
-    openai."gpt-6.2-astra" = 272000;
+    openai."gpt-6.3-astra" = 272000;
     openai."gpt-6.2-sol" = 272000;
     zai-coding-cn."glm-5.3-flash" = 1000000;
     zai-coding-cn."glm-5.4" = 1000000;

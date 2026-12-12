@@ -15,8 +15,8 @@ in
   nix.settings.cores = 16;
 
   nix.settings.substituters = [
-    "https://mirrors.cernet.edu.cn/nix-channels/store"
     "https://cache.nixos.org/"
+    "https://mirrors.cernet.edu.cn/nix-channels/store"
   ];
 
   boot.loader = {

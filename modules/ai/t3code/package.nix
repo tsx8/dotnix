@@ -1,9 +1,37 @@
-{ lib, t3code }:
+{
+  autoPatchelfHook,
+  fetchurl,
+  lib,
+  nodejs_26,
+  nodejs-slim_26,
+  stdenv,
+  t3code,
+}:
 let
   release = import ./release.nix;
   inherit (release) version;
   appName = "T3 Code (Nightly)";
+  # The nightly lockfile uses catalog resolution not supported by the pnpm in llm-agents or nixpkgs.
+  nightlyPnpm = stdenv.mkDerivation (final: {
+    pname = "t3code-pnpm";
+    version = "12.26.0";
+    src = fetchurl {
+      url = "https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-${final.version}.tgz";
+      hash = "sha256-Zy9oQsxn8hQbHUUvRW2NyyYtCR5Gca+qPGEmZ4BuVM4=";
+    };
+    nativeBuildInputs = [ autoPatchelfHook ];
+    buildInputs = [ (lib.getLib stdenv.cc.cc) ];
+    dontBuild = true;
+    installPhase = ''
+      runHook preInstall
+      install -Dm755 pnpm "$out/bin/pnpm"
+      runHook postInstall
+    '';
+    passthru.nodejs-slim = nodejs-slim_26;
+  });
   package = t3code.unwrapped.override (previous: {
+    pnpm_11 = nightlyPnpm;
+    nodejs_24 = nodejs_26;
     fetchFromGitHub =
       args:
       previous.fetchFromGitHub (
@@ -23,6 +51,7 @@ let
         // {
           inherit version;
           hash = release.pnpmHash;
+          fetcherVersion = 5;
           # The npm registry is routed through the overseas proxy, capped near 46 Mbps; this mirror is direct and about twice as fast.
           # The mirror skips some prerelease versions, so a failed fetch is retried from the registry; the store does not record where tarballs came from.
           prePnpmInstall = (args.prePnpmInstall or "") + ''

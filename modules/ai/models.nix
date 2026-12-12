@@ -21,7 +21,7 @@
         contextWindow = 1048576;
       };
       # Use the GPT context window, not the smaller pricing tier.
-      "gpt-6.2-astra" = {
+      "gpt-6.3-astra" = {
         provider = "openai";
         contextWindow = 1050000;
       };
