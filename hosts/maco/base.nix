@@ -14,10 +14,7 @@ in
   # Within the 16 GiB build slice, more than 16 compiler jobs slowed builds through reclaim.
   nix.settings.cores = 16;
 
-  nix.settings.substituters = [
-    "https://cache.nixos.org/"
-    "https://mirrors.cernet.edu.cn/nix-channels/store"
-  ];
+  nix.settings.substituters = [ "https://mirrors.cernet.edu.cn/nix-channels/store" ];
 
   boot.loader = {
     systemd-boot = {

@@ -23,6 +23,7 @@ daeuniverse:
     dae-nodes = { };
   };
 
+  sops.templates."dae.dae".reloadUnits = [ "dae.service" ];
   sops.templates."dae.dae".content = ''
     global {
       lan_interface: ${lanInterface}
@@ -36,6 +37,8 @@ daeuniverse:
 
     dns {
       ipversion_prefer: 4
+      # Cover gaps between requests without blocking on a proxied DNS refresh.
+      optimistic_cache_ttl: 300
 
       upstream {
         # Bootstrap the proxy via campus DNS; send the public plaintext resolver through the tunnel.
@@ -49,6 +52,7 @@ daeuniverse:
         request {
           # DoH discovery bypasses split DNS; ECH hides the name used for routing.
           qtype(https) -> reject
+          ${lib.optionalString (!config.networking.enableIPv6) "qtype(aaaa) -> reject"}
           # Campus DNS returns forged addresses or NXDOMAIN for some foreign domains.
           qname(geosite:geolocation-!cn) -> cloudflaredns
           fallback: buaadns
